@@ -8,7 +8,7 @@ import './Menu.css';
 type MenuView = 'main' | 'settings' | 'about';
 
 const ALL_LANGUAGES: Language[] = ['en', 'sv', 'es', 'de', 'fr'];
-const ALL_THEMES: ThemeName[] = ['classic', 'dark', 'neon', 'space', 'unicorn'];
+const ALL_THEMES: ThemeName[] = ['classic', 'dark', 'neon'];
 
 export function Menu() {
   const t = useTranslation();
@@ -30,9 +30,6 @@ export function Menu() {
   const settings = useGameStore((s) => s.settings);
   const updateSettings = useGameStore((s) => s.updateSettings);
   const resetGame = useGameStore((s) => s.resetGame);
-  const cheatWin = useGameStore((s) => s.cheatWin);
-  const players = useGameStore((s) => s.players);
-  const gamePhase = useGameStore((s) => s.phase);
 
   const [isOpen, setIsOpen] = useState(false);
   const [view, setView] = useState<MenuView>('main');
@@ -53,8 +50,6 @@ export function Menu() {
     classic: t.themeClassic,
     dark: t.themeDark,
     neon: t.themeNeon,
-    space: t.themeSpace,
-    unicorn: t.themeUnicorn,
   };
 
   return (
@@ -91,23 +86,6 @@ export function Menu() {
                   {t.resetGame}
                 </button>
 
-                {gamePhase === 'playing' && (
-                  <div className="cheat-section">
-                    <div className="cheat-label">Cheat: Trigger Win</div>
-                    <div className="cheat-buttons">
-                      {players.map((p, i) => (
-                        <button
-                          key={p.color}
-                          className="cheat-btn"
-                          style={{ background: `var(--color-${p.color})` }}
-                          onClick={() => { cheatWin(i); close(); }}
-                        >
-                          {p.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </>
             )}
 

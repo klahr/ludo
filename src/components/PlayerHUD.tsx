@@ -1,4 +1,5 @@
-import type { Player, PlayerColor } from '../types/game';
+import { COLOR_CONFIG, BOARD_SIZE, HOME_STRETCH_SIZE } from '../constants/board';
+import type { Player, PlayerColor, Piece } from '../types/game';
 import './PlayerHUD.css';
 
 interface PlayerHUDProps {
@@ -7,7 +8,6 @@ interface PlayerHUDProps {
   position: PlayerColor;
 }
 
-/** Rotation so each HUD faces outward from its corner at 45deg */
 const CORNER_ROTATION: Record<PlayerColor, number> = {
   red: 45,
   green: 135,
@@ -15,9 +15,34 @@ const CORNER_ROTATION: Record<PlayerColor, number> = {
   blue: -45,
 };
 
+/** Max steps per piece: full loop + home stretch */
+const MAX_STEPS_PER_PIECE = BOARD_SIZE + HOME_STRETCH_SIZE; // 58
+const MAX_TOTAL = MAX_STEPS_PER_PIECE * 4; // 232
+
+function pieceProgress(piece: Piece): number {
+  if (piece.status === 'home') return 0;
+  if (piece.status === 'finished') return MAX_STEPS_PER_PIECE;
+
+  const config = COLOR_CONFIG[piece.color];
+
+  if (piece.homeStretchPos !== null) {
+    // In home stretch: full loop + home stretch position + 1
+    return BOARD_SIZE + piece.homeStretchPos + 1;
+  }
+
+  if (piece.position !== null) {
+    // On main board: distance from start
+    return ((piece.position - config.startPos + BOARD_SIZE) % BOARD_SIZE) || 1;
+  }
+
+  return 0;
+}
+
 export function PlayerHUD({ player, isActive, position }: PlayerHUDProps) {
   const rotation = CORNER_ROTATION[position];
-  const piecesOut = player.pieces.filter((p) => p.status === 'active').length;
+
+  const totalProgress = player.pieces.reduce((sum, p) => sum + pieceProgress(p), 0);
+  const percent = Math.round((totalProgress / MAX_TOTAL) * 100);
 
   return (
     <div
@@ -36,14 +61,14 @@ export function PlayerHUD({ player, isActive, position }: PlayerHUDProps) {
         </div>
         <div className="hud-info">
           <div className="hud-name">{player.name}</div>
-          <div className="hud-stats">
-            <span className="hud-stat">
-              <span className="hud-stat-dot" style={{ background: `var(--color-${player.color})` }} />
-              {piecesOut}
-            </span>
-            <span className="hud-stat hud-stat--finished">
-              {player.finishedCount}/4
-            </span>
+          <div className="hud-progress-bar">
+            <div
+              className="hud-progress-fill"
+              style={{
+                width: `${percent}%`,
+                backgroundColor: `var(--color-${player.color})`,
+              }}
+            />
           </div>
         </div>
       </div>

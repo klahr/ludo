@@ -75,10 +75,11 @@ function computeMove(
     const traveled = distanceFromStart(piece.position, config.startPos);
     const newTraveled = traveled + dice;
 
-    // Would pass or land on home entry → enter home stretch
-    if (newTraveled > BOARD_SIZE - 1) {
-      // Entering home stretch
-      const homeStretchPos = newTraveled - BOARD_SIZE;
+    // Would pass home entry → enter home stretch
+    // A piece enters home stretch after traveling 51 squares (0-indexed: positions 0..50 on the loop)
+    // So homeStretch[0] starts at traveled distance 51
+    if (newTraveled > BOARD_SIZE - 2) {
+      const homeStretchPos = newTraveled - (BOARD_SIZE - 1);
       if (homeStretchPos >= HOME_STRETCH_SIZE) {
         // Exact roll needed to finish; overshoot = no move
         return null;
@@ -109,6 +110,16 @@ function computeMove(
       (p) => p.id !== piece.id && p.position === newPosition && p.status === 'active',
     );
     if (ownAtDest) return null;
+
+    // Can't land on opponent piece on a safe square
+    if (SAFE_SQUARES.includes(newPosition)) {
+      const opponentOnSafe = allPlayers.some(
+        (p) =>
+          p.color !== player.color &&
+          p.pieces.some((op) => op.status === 'active' && op.position === newPosition),
+      );
+      if (opponentOnSafe) return null;
+    }
 
     const captureId = findCapture(newPosition, player, allPlayers);
 

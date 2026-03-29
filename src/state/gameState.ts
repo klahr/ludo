@@ -6,6 +6,7 @@ import type {
   Player,
   Piece,
   PlayerColor,
+  AIDifficulty,
   GameSettings,
   HighscoreEntry,
 } from '../types/game';
@@ -32,12 +33,19 @@ function createPieces(color: PlayerColor): [Piece, Piece, Piece, Piece] {
   })) as [Piece, Piece, Piece, Piece];
 }
 
-function createPlayer(color: PlayerColor, name: string): Player {
+function createPlayer(
+  color: PlayerColor,
+  name: string,
+  isAI = false,
+  aiDifficulty: AIDifficulty | null = null,
+): Player {
   return {
     color,
     name,
     pieces: createPieces(color),
     finishedCount: 0,
+    isAI,
+    aiDifficulty,
   };
 }
 
@@ -74,7 +82,9 @@ export const useGameStore = create<GameState & GameActions>()(
         const sorted = [...playerConfigs].sort(
           (a, b) => clockwiseOrder.indexOf(a.color) - clockwiseOrder.indexOf(b.color),
         );
-        const players = sorted.map((p) => createPlayer(p.color, p.name));
+        const players = sorted.map((p) =>
+          createPlayer(p.color, p.name, p.isAI ?? false, p.aiDifficulty ?? null),
+        );
         set({
           phase: 'playing',
           players,
@@ -119,6 +129,7 @@ export const useGameStore = create<GameState & GameActions>()(
       },
 
       movePiece: (pieceId) => {
+        const STEP_MS = 120; // must match Piece.tsx STEP_DURATION
         const state = get();
         const { dice, players, currentPlayerIndex } = state;
         if (!dice.hasThrown || dice.value === null) return;
@@ -131,20 +142,12 @@ export const useGameStore = create<GameState & GameActions>()(
         const move = legalMoves.find((m) => m.pieceId === pieceId);
         if (!move) return;
 
-        // Apply move
-        const newPlayers = players.map((p, pi) => {
-          if (pi !== currentPlayerIndex) {
-            // Check if any of this player's pieces got captured
-            if (move.capturesPieceId) {
-              const newPieces = p.pieces.map((piece) =>
-                piece.id === move.capturesPieceId
-                  ? { ...piece, status: 'home' as const, position: null, homeStretchPos: null }
-                  : piece,
-              );
-              return { ...p, pieces: newPieces as [Piece, Piece, Piece, Piece] };
-            }
-            return p;
-          }
+        const hasCapture = !!move.capturesPieceId;
+        const animSteps = dice.value; // number of animation steps
+
+        // Phase 1: Move attacker only (don't capture yet)
+        const movedPlayers = players.map((p, pi) => {
+          if (pi !== currentPlayerIndex) return p;
 
           const newPieces = p.pieces.map((piece, i) => {
             if (i !== pieceIndex) return piece;
@@ -163,21 +166,9 @@ export const useGameStore = create<GameState & GameActions>()(
           return { ...p, pieces: newPieces, finishedCount };
         });
 
-        // Check for winner
-        const currentPlayer = newPlayers[currentPlayerIndex];
+        const currentPlayer = movedPlayers[currentPlayerIndex];
         const isWinner = currentPlayer.finishedCount === PIECES_PER_PLAYER;
 
-        // Build capture event if applicable
-        const captureEvent = move.capturesPieceId && move.newPosition !== null
-          ? {
-              attackerColor: player.color,
-              victimColor: move.capturesPieceId.split('-')[0] as PlayerColor,
-              boardPosition: move.newPosition,
-              timestamp: Date.now(),
-            }
-          : null;
-
-        // Record highscore if winner
         const newHighscores = isWinner
           ? addHighscore(get().highscores, {
               playerName: currentPlayer.name,
@@ -188,17 +179,48 @@ export const useGameStore = create<GameState & GameActions>()(
           : get().highscores;
 
         set({
-          players: newPlayers,
+          players: movedPlayers,
           dice: { ...dice, hasThrown: false },
           winner: isWinner ? currentPlayer.color : null,
           phase: isWinner ? 'finished' : 'playing',
-          lastCapture: captureEvent,
           highscores: newHighscores,
         });
 
+        // Phase 2: After attacker's animation completes, apply capture
+        if (hasCapture) {
+          const captureDelay = animSteps * STEP_MS + 50; // +50ms buffer
+          setTimeout(() => {
+            const captureEvent = move.newPosition !== null
+              ? {
+                  attackerColor: player.color,
+                  victimColor: move.capturesPieceId!.split('-')[0] as PlayerColor,
+                  boardPosition: move.newPosition,
+                  timestamp: Date.now(),
+                }
+              : null;
+
+            set((s) => {
+              const updatedPlayers = s.players.map((p) => {
+                if (p.color === player.color) return p;
+                const newPieces = p.pieces.map((piece) =>
+                  piece.id === move.capturesPieceId
+                    ? { ...piece, status: 'home' as const, position: null, homeStretchPos: null }
+                    : piece,
+                );
+                return { ...p, pieces: newPieces as [Piece, Piece, Piece, Piece] };
+              });
+              return { players: updatedPlayers, lastCapture: captureEvent };
+            });
+          }, captureDelay);
+        }
+
         // After moving: if rolled a 6 (and no penalty), same player goes again
         if (!isWinner && dice.value !== 6) {
-          setTimeout(() => get().nextTurn(), 600);
+          const turnDelay = hasCapture ? animSteps * STEP_MS + 800 : 600;
+          setTimeout(() => get().nextTurn(), turnDelay);
+        } else if (!isWinner && dice.value === 6 && hasCapture) {
+          // Rolled a 6 with capture — wait for capture animation before next roll
+          // (no nextTurn needed, same player goes again)
         }
       },
 

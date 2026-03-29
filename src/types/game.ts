@@ -2,11 +2,13 @@
 
 export type PlayerColor = 'red' | 'blue' | 'green' | 'yellow';
 
+export type AIDifficulty = 'expert' | 'average' | 'bad';
+
 export type PieceStatus = 'home' | 'active' | 'finished';
 
 export type GamePhase = 'setup' | 'playing' | 'finished';
 
-export type ThemeName = 'classic' | 'dark' | 'neon' | 'space' | 'unicorn';
+export type ThemeName = 'classic' | 'dark' | 'neon';
 
 export type Language = 'en' | 'sv' | 'es' | 'de' | 'fr';
 
@@ -23,6 +25,8 @@ export interface Player {
   name: string;
   pieces: [Piece, Piece, Piece, Piece];
   finishedCount: number;
+  isAI: boolean;
+  aiDifficulty: AIDifficulty | null;
 }
 
 export interface DiceState {
@@ -66,7 +70,7 @@ export interface GameState {
 }
 
 export interface GameActions {
-  startGame: (players: Pick<Player, 'color' | 'name'>[]) => void;
+  startGame: (players: Pick<Player, 'color' | 'name' | 'isAI' | 'aiDifficulty'>[]) => void;
   rollDice: () => void;
   movePiece: (pieceId: string) => void;
   skipTurn: () => void;

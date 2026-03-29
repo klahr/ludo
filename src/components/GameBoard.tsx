@@ -4,6 +4,7 @@ import { Piece } from './Piece';
 import { Dice } from './Dice';
 import { PlayerHUD } from './PlayerHUD';
 import { CaptureVFX } from './CaptureVFX';
+import { useAITurn } from '../ai/useAITurn';
 import type { PlayerColor } from '../types/game';
 import './GameBoard.css';
 
@@ -31,6 +32,8 @@ export function GameBoard() {
   const players = useGameStore((s) => s.players);
   const currentPlayerIndex = useGameStore((s) => s.currentPlayerIndex);
   const phase = useGameStore((s) => s.phase);
+
+  useAITurn();
 
   const activeColors = new Set(players.map((p) => p.color));
 

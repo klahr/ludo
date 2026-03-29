@@ -52,6 +52,13 @@ function buildStepPath(
   const config = COLOR_CONFIG[color];
   const steps: { x: number; y: number }[] = [];
 
+  // Captured: active → home (animate back to home base)
+  if (prev.status === 'active' && curr.status === 'home') {
+    // Just animate directly to home position (a "knocked off" effect)
+    steps.push(getPiecePosition(curr));
+    return steps;
+  }
+
   // Home → start position (single hop)
   if (prev.status === 'home' && curr.status === 'active' && curr.position !== null) {
     const [col, row] = BOARD_PATH[curr.position];
@@ -155,11 +162,14 @@ export function Piece({
   const controls = useAnimationControls();
   const prevPiece = useRef<PieceType>(piece);
 
+  const isAIPlayer = player.isAI;
+
   const canMove = useMemo(() => {
+    if (isAIPlayer) return false;
     if (!isCurrentPlayer || !dice.hasThrown || dice.value === null) return false;
     const moves = getLegalMoves(player, dice.value, players);
     return moves.some((m) => m.pieceId === piece.id);
-  }, [isCurrentPlayer, dice, player, players, piece.id]);
+  }, [isAIPlayer, isCurrentPlayer, dice, player, players, piece.id]);
 
   // Animate step-by-step when piece state changes
   useEffect(() => {

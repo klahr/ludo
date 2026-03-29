@@ -15,9 +15,11 @@ export function Dice() {
   const dice = useGameStore((s) => s.dice);
   const phase = useGameStore((s) => s.phase);
   const rollDice = useGameStore((s) => s.rollDice);
+  const players = useGameStore((s) => s.players);
+  const currentPlayerIndex = useGameStore((s) => s.currentPlayerIndex);
   const [isDragging, setIsDragging] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
-  const [spinFace, setSpinFace] = useState<number | null>(null); // random face shown during tumble
+  const [spinFace, setSpinFace] = useState<number | null>(null);
 
   const diceEl = useRef<HTMLDivElement>(null);
   const startPos = useRef({ x: 0, y: 0 });
@@ -26,14 +28,96 @@ export function Dice() {
   const velocityRef = useRef({ x: 0, y: 0 });
   const rafId = useRef(0);
 
-  const canRoll = phase === 'playing' && !dice.hasThrown && !dice.isRolling && !isRolling;
+  const isAITurn = players[currentPlayerIndex]?.isAI ?? false;
+  const canRoll = phase === 'playing' && !dice.hasThrown && !dice.isRolling && !isRolling && !isAITurn;
 
-  // Apply transform directly to DOM for smooth animation
   function applyTransform(x: number, y: number, rot: number, scale = 1) {
     if (diceEl.current) {
       diceEl.current.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${scale})`;
     }
   }
+
+  function easeOut(t: number) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  /** Run the tumble + settle animation, then call rollDice at the end */
+  const doTumbleAnimation = useCallback(
+    (fromX: number, fromY: number) => {
+      // Random direction
+      const angle = Math.random() * Math.PI * 2;
+      const travelDist = 50 + Math.random() * 90;
+      const endX = fromX + Math.cos(angle) * travelDist;
+      const endY = fromY + Math.sin(angle) * travelDist;
+      const totalRot = (3 + Math.random() * 4) * 360 * (Math.random() > 0.5 ? 1 : -1);
+
+      setIsRolling(true);
+      setSpinFace(Math.floor(Math.random() * 6) + 1);
+
+      const flickerInterval = setInterval(() => {
+        setSpinFace(Math.floor(Math.random() * 6) + 1);
+      }, 80);
+
+      const startTime = performance.now();
+      const tumbleDuration = 700;
+
+      function animateTumble(now: number) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / tumbleDuration, 1);
+        const ease = easeOut(progress);
+
+        const x = fromX + (endX - fromX) * ease;
+        const y = fromY + (endY - fromY) * ease;
+        const rot = totalRot * ease;
+
+        applyTransform(x, y, rot, 1 - 0.05 * Math.sin(progress * Math.PI));
+
+        if (progress < 1) {
+          rafId.current = requestAnimationFrame(animateTumble);
+        } else {
+          clearInterval(flickerInterval);
+          rollDice();
+          setSpinFace(null);
+          settleBack(endX, endY, totalRot);
+        }
+      }
+
+      function settleBack(fx: number, fy: number, fr: number) {
+        const settleStart = performance.now();
+        const settleDuration = 350;
+
+        function animateSettle(now: number) {
+          const elapsed = now - settleStart;
+          const progress = Math.min(elapsed / settleDuration, 1);
+          const ease = easeOut(progress);
+
+          applyTransform(fx * (1 - ease), fy * (1 - ease), fr * (1 - ease));
+
+          if (progress < 1) {
+            rafId.current = requestAnimationFrame(animateSettle);
+          } else {
+            applyTransform(0, 0, 0);
+            setIsRolling(false);
+          }
+        }
+
+        rafId.current = requestAnimationFrame(animateSettle);
+      }
+
+      rafId.current = requestAnimationFrame(animateTumble);
+    },
+    [rollDice],
+  );
+
+  // Listen for AI roll events
+  useEffect(() => {
+    function handleAIRoll() {
+      if (isRolling) return;
+      doTumbleAnimation(0, 0);
+    }
+    window.addEventListener('ai-roll-dice', handleAIRoll);
+    return () => window.removeEventListener('ai-roll-dice', handleAIRoll);
+  }, [doTumbleAnimation, isRolling]);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
@@ -81,7 +165,7 @@ export function Dice() {
       return;
     }
 
-    // Calculate throw
+    // Calculate throw direction from velocity
     const vx = velocityRef.current.x;
     const vy = velocityRef.current.y;
     const speed = Math.sqrt(vx * vx + vy * vy);
@@ -100,27 +184,20 @@ export function Dice() {
     setIsRolling(true);
     setSpinFace(Math.floor(Math.random() * 6) + 1);
 
-    // Flicker the face during tumble
     const flickerInterval = setInterval(() => {
       setSpinFace(Math.floor(Math.random() * 6) + 1);
     }, 80);
 
-    const startTime = performance.now();
+    const tumbleStart = performance.now();
     const tumbleDuration = 700;
-    const fromX = dx;
-    const fromY = dy;
-
-    function easeOut(t: number) {
-      return 1 - Math.pow(1 - t, 3);
-    }
 
     function animateTumble(now: number) {
-      const elapsed = now - startTime;
+      const elapsed = now - tumbleStart;
       const progress = Math.min(elapsed / tumbleDuration, 1);
       const ease = easeOut(progress);
 
-      const x = fromX + (endX - fromX) * ease;
-      const y = fromY + (endY - fromY) * ease;
+      const x = dx + (endX - dx) * ease;
+      const y = dy + (endY - dy) * ease;
       const rot = totalRot * ease;
 
       applyTransform(x, y, rot, 1 - 0.05 * Math.sin(progress * Math.PI));
@@ -129,43 +206,34 @@ export function Dice() {
         rafId.current = requestAnimationFrame(animateTumble);
       } else {
         clearInterval(flickerInterval);
-        // Show the real result at landing position
         rollDice();
         setSpinFace(null);
-        settleBack(endX, endY, totalRot);
-      }
-    }
 
-    function settleBack(fromX: number, fromY: number, fromRot: number) {
-      const settleStart = performance.now();
-      const settleDuration = 350;
+        const settleStart = performance.now();
+        const settleDuration = 350;
 
-      function animateSettle(now: number) {
-        const elapsed = now - settleStart;
-        const progress = Math.min(elapsed / settleDuration, 1);
-        const ease = easeOut(progress);
+        function animateSettle(now2: number) {
+          const elapsed2 = now2 - settleStart;
+          const progress2 = Math.min(elapsed2 / settleDuration, 1);
+          const ease2 = easeOut(progress2);
 
-        const x = fromX * (1 - ease);
-        const y = fromY * (1 - ease);
-        const rot = fromRot * (1 - ease);
+          applyTransform(endX * (1 - ease2), endY * (1 - ease2), totalRot * (1 - ease2));
 
-        applyTransform(x, y, rot);
-
-        if (progress < 1) {
-          rafId.current = requestAnimationFrame(animateSettle);
-        } else {
-          applyTransform(0, 0, 0);
-          setIsRolling(false);
+          if (progress2 < 1) {
+            rafId.current = requestAnimationFrame(animateSettle);
+          } else {
+            applyTransform(0, 0, 0);
+            setIsRolling(false);
+          }
         }
-      }
 
-      rafId.current = requestAnimationFrame(animateSettle);
+        rafId.current = requestAnimationFrame(animateSettle);
+      }
     }
 
     rafId.current = requestAnimationFrame(animateTumble);
   }, [isDragging, rollDice]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => cancelAnimationFrame(rafId.current);
   }, []);
@@ -201,7 +269,6 @@ export function Dice() {
           ))}
         </div>
       </div>
-
     </div>
   );
 }
