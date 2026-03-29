@@ -1,0 +1,57 @@
+/* ── Base theme variables (Classic is default) ── */
+:root {
+  /* Board */
+  --board-bg: #f5f0e8;
+  --board-border: #3a3a3a;
+  --board-grid: #d4cfc4;
+  --square-bg: #ece7da;
+  --safe-square-marker: #ffd700;
+
+  /* Player colors */
+  --color-red: #e63946;
+  --color-red-light: #f4a3aa;
+  --color-blue: #457b9d;
+  --color-blue-light: #a3c4d9;
+  --color-green: #2a9d8f;
+  --color-green-light: #8ed5cb;
+  --color-yellow: #e9c46a;
+  --color-yellow-light: #f5e0a8;
+
+  /* Home stretches */
+  --home-red: var(--color-red-light);
+  --home-blue: var(--color-blue-light);
+  --home-green: var(--color-green-light);
+  --home-yellow: var(--color-yellow-light);
+
+  /* UI */
+  --bg-primary: #faf9f6;
+  --bg-secondary: #f0ede6;
+  --bg-overlay: rgba(0, 0, 0, 0.5);
+  --text-primary: #1a1a1a;
+  --text-secondary: #5a5a5a;
+  --text-on-color: #ffffff;
+  --border-color: #d1cdc4;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
+
+  /* Dice */
+  --dice-bg: #ffffff;
+  --dice-dots: #1a1a1a;
+  --dice-shadow: var(--shadow-md);
+
+  /* Radius / spacing */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-full: 50%;
+
+  /* Typography */
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 300ms ease;
+  --transition-slow: 500ms ease;
+}

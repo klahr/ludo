@@ -1,0 +1,60 @@
+// ── Core Game Types ──
+
+export type PlayerColor = 'red' | 'blue' | 'green' | 'yellow';
+
+export type PieceStatus = 'home' | 'active' | 'finished';
+
+export type GamePhase = 'setup' | 'playing' | 'finished';
+
+export type ThemeName = 'classic' | 'dark' | 'neon';
+
+export type Language = 'en' | 'sv' | 'es' | 'de' | 'fr';
+
+export interface Piece {
+  id: string;                    // e.g. "red-0", "blue-3"
+  color: PlayerColor;
+  status: PieceStatus;
+  position: number | null;       // Global board index (0-51), null when home/finished
+  homeStretchPos: number | null; // 0-5 when in the color's home stretch
+}
+
+export interface Player {
+  color: PlayerColor;
+  name: string;
+  pieces: [Piece, Piece, Piece, Piece];
+  finishedCount: number;
+}
+
+export interface DiceState {
+  value: number | null;    // 1-6, null before first throw
+  isRolling: boolean;
+  hasThrown: boolean;      // true after throw, false after move is made
+}
+
+export interface GameSettings {
+  theme: ThemeName;
+  language: Language;
+  soundEnabled: boolean;
+  animationsEnabled: boolean;
+}
+
+export interface GameState {
+  phase: GamePhase;
+  players: Player[];
+  currentPlayerIndex: number;
+  dice: DiceState;
+  winner: PlayerColor | null;
+  turnCount: number;
+  consecutiveSixes: number; // 3 sixes in a row = lose turn
+  settings: GameSettings;
+}
+
+export interface GameActions {
+  startGame: (players: Pick<Player, 'color' | 'name'>[]) => void;
+  rollDice: () => void;
+  movePiece: (pieceId: string) => void;
+  skipTurn: () => void;
+  nextTurn: () => void;
+  resetGame: () => void;
+  updateSettings: (settings: Partial<GameSettings>) => void;
+}

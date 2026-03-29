@@ -1,0 +1,36 @@
+/* ── Neon theme ── */
+[data-theme='neon'] {
+  --board-bg: #0a0a1a;
+  --board-border: #00ffff44;
+  --board-grid: #1a1a2e;
+  --square-bg: #12122a;
+  --safe-square-marker: #ffff00;
+
+  --color-red: #ff2d55;
+  --color-red-light: #3a0015;
+  --color-blue: #00d4ff;
+  --color-blue-light: #001a2e;
+  --color-green: #00ff88;
+  --color-green-light: #002e18;
+  --color-yellow: #ffee00;
+  --color-yellow-light: #2e2e00;
+
+  --home-red: var(--color-red-light);
+  --home-blue: var(--color-blue-light);
+  --home-green: var(--color-green-light);
+  --home-yellow: var(--color-yellow-light);
+
+  --bg-primary: #050510;
+  --bg-secondary: #0a0a1a;
+  --bg-overlay: rgba(0, 0, 0, 0.8);
+  --text-primary: #e0e0ff;
+  --text-secondary: #8888cc;
+  --text-on-color: #000000;
+  --border-color: #2a2a50;
+  --shadow-sm: 0 0 6px rgba(0, 255, 255, 0.15);
+  --shadow-md: 0 0 16px rgba(0, 255, 255, 0.2);
+  --shadow-lg: 0 0 32px rgba(0, 255, 255, 0.25);
+
+  --dice-bg: #12122a;
+  --dice-dots: #00ffff;
+}

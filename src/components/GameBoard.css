@@ -1,0 +1,34 @@
+.game-layout {
+  display: grid;
+  grid-template-areas:
+    'hud-green  hud-green  hud-yellow hud-yellow'
+    'hud-green  board      board      hud-yellow'
+    'hud-red    board      board      hud-blue'
+    'hud-red    hud-red    hud-blue   hud-blue';
+  grid-template-columns: auto 1fr 1fr auto;
+  grid-template-rows: auto 1fr 1fr auto;
+  width: 100%;
+  height: 100%;
+  max-width: 100vmin;
+  max-height: 100vmin;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.board-container {
+  grid-area: board;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  width: 100%;
+  max-height: 100%;
+}
+
+.board-svg {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.1));
+}

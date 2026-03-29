@@ -1,0 +1,6 @@
+/* ── Classic theme ── */
+/* Classic uses the base :root variables from variables.css */
+/* This file exists for symmetry — add classic-specific overrides here */
+[data-theme='classic'] {
+  /* Uses defaults from variables.css */
+}

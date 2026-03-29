@@ -1,0 +1,93 @@
+.player-hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  min-width: 0;
+}
+
+.player-hud--red {
+  grid-area: hud-red;
+}
+
+.player-hud--green {
+  grid-area: hud-green;
+}
+
+.player-hud--yellow {
+  grid-area: hud-yellow;
+}
+
+.player-hud--blue {
+  grid-area: hud-blue;
+}
+
+.hud-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  border: 2px solid transparent;
+  transform: rotate(var(--hud-rotation));
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  max-width: 180px;
+}
+
+.player-hud--active .hud-inner {
+  border-color: var(--hud-color);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--hud-color) 40%, transparent);
+}
+
+.hud-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-on-color);
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.hud-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.hud-name {
+  font-weight: 600;
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-stats {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.hud-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.hud-stat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.hud-stat--finished {
+  font-weight: 600;
+}

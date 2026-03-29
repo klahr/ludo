@@ -1,0 +1,70 @@
+.turn-indicator {
+  position: absolute;
+  top: -3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.turn-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  border: 2px solid var(--turn-color);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.turn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--turn-color);
+  animation: turn-blink 1.2s ease-in-out infinite;
+}
+
+.turn-name {
+  color: var(--text-primary);
+}
+
+.turn-message {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.turn-message--penalty {
+  color: var(--color-red);
+  font-weight: 600;
+}
+
+.skip-btn {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: background var(--transition-fast);
+}
+
+.skip-btn:hover {
+  background: var(--border-color);
+}
+
+@keyframes turn-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
