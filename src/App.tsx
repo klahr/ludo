@@ -11,6 +11,8 @@ export function App() {
   const theme = useGameStore((s) => s.settings.theme);
   const winner = useGameStore((s) => s.winner);
   const players = useGameStore((s) => s.players);
+  const turnCount = useGameStore((s) => s.turnCount);
+  const highscores = useGameStore((s) => s.highscores);
   const resetGame = useGameStore((s) => s.resetGame);
   const t = useTranslation();
 
@@ -19,6 +21,8 @@ export function App() {
   }, [theme]);
 
   const winnerPlayer = players.find((p) => p.color === winner);
+  const isNewRecord =
+    highscores.length > 0 && highscores[0].moves === turnCount && phase === 'finished';
 
   return (
     <div className="app">
@@ -42,6 +46,28 @@ export function App() {
                 <h2 className="winner-text">
                   {winnerPlayer.name} {t.playerWins}
                 </h2>
+                <div className="winner-moves">
+                  {turnCount} {t.pieces === t.pieces ? 'moves' : 'moves'}
+                  {isNewRecord && <span className="new-record">NEW RECORD!</span>}
+                </div>
+
+                {highscores.length > 0 && (
+                  <div className="highscore-list">
+                    <h3 className="highscore-title">Best Wins</h3>
+                    {highscores.slice(0, 5).map((hs, i) => (
+                      <div key={i} className="highscore-row">
+                        <span className="highscore-rank">#{i + 1}</span>
+                        <span
+                          className="highscore-dot"
+                          style={{ background: `var(--color-${hs.playerColor})` }}
+                        />
+                        <span className="highscore-name">{hs.playerName}</span>
+                        <span className="highscore-moves">{hs.moves}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <button className="winner-btn" onClick={resetGame}>
                   {t.newGame}
                 </button>

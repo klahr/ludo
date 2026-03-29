@@ -7,11 +7,20 @@ import type {
   Piece,
   PlayerColor,
   GameSettings,
+  HighscoreEntry,
 } from '../types/game';
 import { PIECES_PER_PLAYER, MAX_CONSECUTIVE_SIXES } from '../constants/board';
 import { getLegalMoves } from './moves';
 
 // ── Helpers ──
+
+const MAX_HIGHSCORES = 10;
+
+function addHighscore(existing: HighscoreEntry[], entry: HighscoreEntry): HighscoreEntry[] {
+  return [...existing, entry]
+    .sort((a, b) => a.moves - b.moves)
+    .slice(0, MAX_HIGHSCORES);
+}
 
 function createPieces(color: PlayerColor): [Piece, Piece, Piece, Piece] {
   return Array.from({ length: PIECES_PER_PLAYER }, (_, i) => ({
@@ -48,6 +57,8 @@ const initialState: GameState = {
   turnCount: 0,
   consecutiveSixes: 0,
   settings: defaultSettings,
+  lastCapture: null,
+  highscores: [],
 };
 
 // ── Store ──
@@ -58,7 +69,12 @@ export const useGameStore = create<GameState & GameActions>()(
       ...initialState,
 
       startGame: (playerConfigs) => {
-        const players = playerConfigs.map((p) => createPlayer(p.color, p.name));
+        // Sort players in clockwise board order: red → green → yellow → blue
+        const clockwiseOrder: PlayerColor[] = ['red', 'green', 'yellow', 'blue'];
+        const sorted = [...playerConfigs].sort(
+          (a, b) => clockwiseOrder.indexOf(a.color) - clockwiseOrder.indexOf(b.color),
+        );
+        const players = sorted.map((p) => createPlayer(p.color, p.name));
         set({
           phase: 'playing',
           players,
@@ -71,7 +87,9 @@ export const useGameStore = create<GameState & GameActions>()(
       },
 
       rollDice: () => {
-        const value = Math.floor(Math.random() * 6) + 1;
+        const arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        const value = (arr[0] % 6) + 1;
         const state = get();
         const consecutiveSixes =
           value === 6 ? state.consecutiveSixes + 1 : 0;
@@ -86,6 +104,17 @@ export const useGameStore = create<GameState & GameActions>()(
           setTimeout(() => {
             get().nextTurn();
           }, 1500);
+          return;
+        }
+
+        // Auto-skip if no legal moves
+        const currentState = get();
+        const player = currentState.players[currentState.currentPlayerIndex];
+        const moves = getLegalMoves(player, value, currentState.players);
+        if (moves.length === 0) {
+          setTimeout(() => {
+            get().skipTurn();
+          }, 800);
         }
       },
 
@@ -138,11 +167,33 @@ export const useGameStore = create<GameState & GameActions>()(
         const currentPlayer = newPlayers[currentPlayerIndex];
         const isWinner = currentPlayer.finishedCount === PIECES_PER_PLAYER;
 
+        // Build capture event if applicable
+        const captureEvent = move.capturesPieceId && move.newPosition !== null
+          ? {
+              attackerColor: player.color,
+              victimColor: move.capturesPieceId.split('-')[0] as PlayerColor,
+              boardPosition: move.newPosition,
+              timestamp: Date.now(),
+            }
+          : null;
+
+        // Record highscore if winner
+        const newHighscores = isWinner
+          ? addHighscore(get().highscores, {
+              playerName: currentPlayer.name,
+              playerColor: currentPlayer.color,
+              moves: state.turnCount,
+              date: new Date().toISOString(),
+            })
+          : get().highscores;
+
         set({
           players: newPlayers,
           dice: { ...dice, hasThrown: false },
           winner: isWinner ? currentPlayer.color : null,
           phase: isWinner ? 'finished' : 'playing',
+          lastCapture: captureEvent,
+          highscores: newHighscores,
         });
 
         // After moving: if rolled a 6 (and no penalty), same player goes again
@@ -169,14 +220,35 @@ export const useGameStore = create<GameState & GameActions>()(
       },
 
       resetGame: () => {
-        const { settings } = get();
-        set({ ...initialState, settings });
+        const { settings, highscores } = get();
+        set({ ...initialState, settings, highscores });
       },
 
       updateSettings: (newSettings) => {
         set((state) => ({
           settings: { ...state.settings, ...newSettings },
         }));
+      },
+
+      cheatWin: (playerIndex) => {
+        const { players } = get();
+        const player = players[playerIndex];
+        if (!player) return;
+        const newPlayers = players.map((p, i) => {
+          if (i !== playerIndex) return p;
+          const newPieces = p.pieces.map((piece) => ({
+            ...piece,
+            status: 'finished' as const,
+            position: null,
+            homeStretchPos: null,
+          })) as [Piece, Piece, Piece, Piece];
+          return { ...p, pieces: newPieces, finishedCount: 4 };
+        });
+        set({
+          players: newPlayers,
+          winner: player.color,
+          phase: 'finished',
+        });
       },
     }),
     {

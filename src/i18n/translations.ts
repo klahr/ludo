@@ -35,10 +35,15 @@ export interface TranslationStrings {
   on: string;
   off: string;
 
+  fullscreen: string;
+  exitFullscreen: string;
+
   // Themes
   themeClassic: string;
   themeDark: string;
   themeNeon: string;
+  themeSpace: string;
+  themeUnicorn: string;
 
   // About
   aboutTitle: string;
@@ -82,10 +87,14 @@ const en: TranslationStrings = {
   animations: 'Animations',
   on: 'On',
   off: 'Off',
+  fullscreen: 'Fullscreen',
+  exitFullscreen: 'Exit Fullscreen',
 
   themeClassic: 'Classic',
   themeDark: 'Dark',
   themeNeon: 'Neon',
+  themeSpace: 'Space',
+  themeUnicorn: 'Unicorn',
 
   aboutTitle: 'About Ludo',
   aboutRules:
@@ -128,10 +137,14 @@ const sv: TranslationStrings = {
   animations: 'Animationer',
   on: 'På',
   off: 'Av',
+  fullscreen: 'Helskärm',
+  exitFullscreen: 'Avsluta helskärm',
 
   themeClassic: 'Klassisk',
   themeDark: 'Mörk',
   themeNeon: 'Neon',
+  themeSpace: 'Rymd',
+  themeUnicorn: 'Enhörning',
 
   aboutTitle: 'Om Fia',
   aboutRules:
@@ -174,10 +187,14 @@ const es: TranslationStrings = {
   animations: 'Animaciones',
   on: 'Sí',
   off: 'No',
+  fullscreen: 'Pantalla completa',
+  exitFullscreen: 'Salir de pantalla completa',
 
   themeClassic: 'Clásico',
   themeDark: 'Oscuro',
   themeNeon: 'Neón',
+  themeSpace: 'Espacio',
+  themeUnicorn: 'Unicornio',
 
   aboutTitle: 'Sobre Parchís',
   aboutRules:
@@ -220,10 +237,14 @@ const de: TranslationStrings = {
   animations: 'Animationen',
   on: 'An',
   off: 'Aus',
+  fullscreen: 'Vollbild',
+  exitFullscreen: 'Vollbild beenden',
 
   themeClassic: 'Klassisch',
   themeDark: 'Dunkel',
   themeNeon: 'Neon',
+  themeSpace: 'Weltraum',
+  themeUnicorn: 'Einhorn',
 
   aboutTitle: 'Über das Spiel',
   aboutRules:
@@ -266,10 +287,14 @@ const fr: TranslationStrings = {
   animations: 'Animations',
   on: 'Oui',
   off: 'Non',
+  fullscreen: 'Plein écran',
+  exitFullscreen: 'Quitter le plein écran',
 
   themeClassic: 'Classique',
   themeDark: 'Sombre',
   themeNeon: 'Néon',
+  themeSpace: 'Espace',
+  themeUnicorn: 'Licorne',
 
   aboutTitle: 'À propos des Petits Chevaux',
   aboutRules:

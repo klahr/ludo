@@ -2,67 +2,74 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.35rem;
+  padding: 0.25rem;
   min-width: 0;
-}
-
-.player-hud--red {
-  grid-area: hud-red;
-}
-
-.player-hud--green {
-  grid-area: hud-green;
-}
-
-.player-hud--yellow {
-  grid-area: hud-yellow;
-}
-
-.player-hud--blue {
-  grid-area: hud-blue;
+  z-index: 5;
 }
 
 .hud-inner {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.45rem 0.65rem;
   border-radius: var(--radius-md);
   background: var(--bg-secondary);
   border: 2px solid transparent;
-  transform: rotate(var(--hud-rotation));
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-  max-width: 180px;
+  max-width: 220px;
+  box-shadow: var(--shadow-sm);
+  padding: 0.55rem 0.8rem;
 }
 
 .player-hud--active .hud-inner {
+  background: var(--hud-color);
   border-color: var(--hud-color);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--hud-color) 40%, transparent);
+  box-shadow: var(--shadow-md), 0 0 20px var(--hud-glow);
+  color: var(--text-on-color);
+}
+
+.player-hud--active .hud-avatar {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: var(--hud-color);
+  box-shadow: none;
+}
+
+.player-hud--active .hud-name {
+  color: var(--text-on-color);
+}
+
+.player-hud--active .hud-stats {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.player-hud--active .hud-stat-dot {
+  background: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: none;
 }
 
 .hud-avatar {
-  width: 32px;
-  height: 32px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--text-on-color);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 1.1rem;
   flex-shrink: 0;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .hud-info {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.05rem;
   min-width: 0;
 }
 
 .hud-name {
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: 1rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -71,7 +78,7 @@
 .hud-stats {
   display: flex;
   gap: 0.5rem;
-  font-size: 0.7rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
 }
 
@@ -86,8 +93,9 @@
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
+  box-shadow: 0 0 4px currentColor;
 }
 
 .hud-stat--finished {
-  font-weight: 600;
+  font-weight: 700;
 }

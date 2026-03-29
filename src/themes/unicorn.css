@@ -1,0 +1,97 @@
+/* ── Unicorn theme ── */
+/* Full rainbow dreamscape with animated gradient vibes */
+[data-theme='unicorn'] {
+  --board-bg: linear-gradient(135deg, #ffe0f0 0%, #e0e8ff 25%, #d8fff0 50%, #fff8d8 75%, #ffe0f0 100%);
+  --board-bg-flat: #f0e8ff;
+  --board-border: rgba(200, 100, 255, 0.3);
+  --board-grid: #d8b8e8;
+  --square-bg: #fff0fc;
+  --safe-square-marker: #c0a0d0;
+  --board-shadow: 0 8px 40px rgba(200, 100, 255, 0.18), 0 4px 16px rgba(255, 100, 150, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --board-inner-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --color-red: #ff5090;
+  --color-red-light: #ffd0e4;
+  --color-red-glow: rgba(255, 80, 144, 0.4);
+  --color-blue: #60a0ff;
+  --color-blue-light: #d0e4ff;
+  --color-blue-glow: rgba(96, 160, 255, 0.4);
+  --color-green: #50d890;
+  --color-green-light: #c8fae0;
+  --color-green-glow: rgba(80, 216, 144, 0.4);
+  --color-yellow: #ffc040;
+  --color-yellow-light: #fff0c8;
+  --color-yellow-glow: rgba(255, 192, 64, 0.4);
+
+  --home-red: var(--color-red-light);
+  --home-blue: var(--color-blue-light);
+  --home-green: var(--color-green-light);
+  --home-yellow: var(--color-yellow-light);
+
+  --bg-primary: #fff4ff;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f8f0ff;
+  --bg-overlay: rgba(200, 140, 240, 0.45);
+  --text-primary: #5020a0;
+  --text-secondary: #9060c0;
+  --text-on-color: #ffffff;
+  --border-color: rgba(200, 100, 255, 0.25);
+  --border-hover: rgba(200, 100, 255, 0.45);
+  --accent: #c050f0;
+  --accent-light: #f0e0ff;
+
+  --shadow-sm: 0 1px 4px rgba(200, 100, 255, 0.12), 0 1px 2px rgba(255, 100, 180, 0.08);
+  --shadow-md: 0 4px 16px rgba(200, 100, 255, 0.15), 0 2px 6px rgba(255, 100, 180, 0.08);
+  --shadow-lg: 0 12px 32px rgba(200, 100, 255, 0.18), 0 4px 12px rgba(255, 100, 180, 0.1);
+  --shadow-glow: 0 0 24px rgba(200, 100, 255, 0.12);
+
+  --dice-bg: #ffffff;
+  --dice-border: rgba(200, 100, 255, 0.3);
+  --dice-dots: #8030c0;
+  --dice-shadow: 0 3px 12px rgba(200, 100, 255, 0.18), 0 1px 4px rgba(255, 100, 180, 0.1);
+  --dice-active-shadow: 0 6px 24px rgba(200, 100, 255, 0.22), 0 2px 8px rgba(255, 100, 180, 0.12);
+}
+
+/* Rainbow gradient background */
+[data-theme='unicorn'] body {
+  background:
+    linear-gradient(135deg,
+      #ffe8f8 0%,
+      #f0e0ff 15%,
+      #e0e8ff 30%,
+      #d8f8ff 45%,
+      #d8ffe8 60%,
+      #f8ffd8 75%,
+      #ffe8d8 90%,
+      #ffe8f8 100%
+    );
+}
+
+/* Rainbow border on the board */
+[data-theme='unicorn'] .board-svg {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  background-clip: padding-box;
+}
+
+/* Rainbow glow on active HUD */
+[data-theme='unicorn'] .player-hud--active .hud-inner {
+  box-shadow:
+    0 0 12px rgba(255, 80, 144, 0.3),
+    0 0 24px rgba(96, 160, 255, 0.2),
+    0 0 36px rgba(200, 100, 255, 0.15);
+}
+
+/* Sparkle effect on setup title */
+[data-theme='unicorn'] .setup-title {
+  background: linear-gradient(135deg, #ff5090, #c050f0, #60a0ff, #50d890, #ffc040, #ff5090);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: unicorn-shimmer 3s ease-in-out infinite;
+}
+
+@keyframes unicorn-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}

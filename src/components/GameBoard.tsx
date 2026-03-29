@@ -3,7 +3,7 @@ import { BOARD_PATH, COLOR_CONFIG, SAFE_SQUARES } from '../constants/board';
 import { Piece } from './Piece';
 import { Dice } from './Dice';
 import { PlayerHUD } from './PlayerHUD';
-import { TurnIndicator } from './TurnIndicator';
+import { CaptureVFX } from './CaptureVFX';
 import type { PlayerColor } from '../types/game';
 import './GameBoard.css';
 
@@ -36,32 +36,42 @@ export function GameBoard() {
 
   return (
     <div className="game-layout">
-      {/* Player HUDs around the board */}
-      {players.map((player, i) => (
-        <PlayerHUD
-          key={player.color}
-          player={player}
-          isActive={i === currentPlayerIndex && phase === 'playing'}
-          position={player.color}
-        />
-      ))}
-
       <div className="board-container">
-        <TurnIndicator />
+        {/* Player HUDs anchored to board corners */}
+        {players.map((player, i) => (
+          <PlayerHUD
+            key={player.color}
+            player={player}
+            isActive={i === currentPlayerIndex && phase === 'playing'}
+            position={player.color}
+          />
+        ))}
 
         <svg
           className="board-svg"
           viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
           xmlns="http://www.w3.org/2000/svg"
         >
+          <defs>
+            <linearGradient id="boardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="var(--board-bg-flat)" stopOpacity="1" />
+              <stop offset="100%" stopColor="var(--board-bg-flat)" stopOpacity="0.92" />
+            </linearGradient>
+            <filter id="innerShadow">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur" />
+              <feOffset dx="0" dy="2" result="offsetBlur" />
+              <feComposite in="SourceGraphic" in2="offsetBlur" operator="over" />
+            </filter>
+          </defs>
+
           {/* Board background */}
           <rect
             width={SVG_SIZE}
             height={SVG_SIZE}
-            rx="8"
-            fill="var(--board-bg)"
+            rx="12"
+            fill="url(#boardGrad)"
             stroke="var(--board-border)"
-            strokeWidth="2"
+            strokeWidth="2.5"
           />
 
           {/* Home bases (colored quadrants) */}
@@ -136,6 +146,9 @@ export function GameBoard() {
               />
             )),
           )}
+
+          {/* Capture explosion VFX */}
+          <CaptureVFX />
         </svg>
 
         <Dice />
@@ -176,10 +189,10 @@ function HomeBase({
         y={(minRow - 0.15) * CELL}
         width={(maxCol - minCol + 1.3) * CELL}
         height={(maxRow - minRow + 1.3) * CELL}
-        rx="6"
-        fill="var(--board-bg)"
+        rx="8"
+        fill="var(--board-bg-flat)"
         stroke={`var(--color-${color})`}
-        strokeWidth="2"
+        strokeWidth="2.5"
       />
       {/* Piece slots */}
       {coords.map(([col, row], i) => (
@@ -231,9 +244,9 @@ function CenterStar({ activeColors }: { activeColors: Set<PlayerColor> }) {
               key={`tri-${color}`}
               points={points}
               fill={`var(--color-${color})`}
-              opacity="0.5"
-              stroke="var(--board-bg)"
-              strokeWidth="1"
+              opacity="0.6"
+              stroke="var(--board-bg-flat)"
+              strokeWidth="1.5"
             />
           ),
       )}

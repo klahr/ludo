@@ -6,7 +6,7 @@ export type PieceStatus = 'home' | 'active' | 'finished';
 
 export type GamePhase = 'setup' | 'playing' | 'finished';
 
-export type ThemeName = 'classic' | 'dark' | 'neon';
+export type ThemeName = 'classic' | 'dark' | 'neon' | 'space' | 'unicorn';
 
 export type Language = 'en' | 'sv' | 'es' | 'de' | 'fr';
 
@@ -38,6 +38,20 @@ export interface GameSettings {
   animationsEnabled: boolean;
 }
 
+export interface CaptureEvent {
+  attackerColor: PlayerColor;
+  victimColor: PlayerColor;
+  boardPosition: number; // where the capture happened
+  timestamp: number;
+}
+
+export interface HighscoreEntry {
+  playerName: string;
+  playerColor: PlayerColor;
+  moves: number;
+  date: string; // ISO date
+}
+
 export interface GameState {
   phase: GamePhase;
   players: Player[];
@@ -47,6 +61,8 @@ export interface GameState {
   turnCount: number;
   consecutiveSixes: number; // 3 sixes in a row = lose turn
   settings: GameSettings;
+  lastCapture: CaptureEvent | null;
+  highscores: HighscoreEntry[];
 }
 
 export interface GameActions {
@@ -57,4 +73,5 @@ export interface GameActions {
   nextTurn: () => void;
   resetGame: () => void;
   updateSettings: (settings: Partial<GameSettings>) => void;
+  cheatWin: (playerIndex: number) => void;
 }

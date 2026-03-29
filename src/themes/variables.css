@@ -1,21 +1,28 @@
 /* ── Base theme variables (Classic is default) ── */
 :root {
   /* Board */
-  --board-bg: #f5f0e8;
-  --board-border: #3a3a3a;
-  --board-grid: #d4cfc4;
-  --square-bg: #ece7da;
-  --safe-square-marker: #ffd700;
+  --board-bg: linear-gradient(135deg, #f7f2e7 0%, #ede6d3 100%);
+  --board-bg-flat: #f2ece0;
+  --board-border: #b8a88a;
+  --board-grid: #d8d0be;
+  --square-bg: #faf6ee;
+  --safe-square-marker: #999;
+  --board-shadow: 0 8px 32px rgba(120, 100, 60, 0.2), 0 2px 8px rgba(0, 0, 0, 0.08);
+  --board-inner-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
 
-  /* Player colors */
-  --color-red: #e63946;
-  --color-red-light: #f4a3aa;
-  --color-blue: #457b9d;
-  --color-blue-light: #a3c4d9;
-  --color-green: #2a9d8f;
-  --color-green-light: #8ed5cb;
-  --color-yellow: #e9c46a;
-  --color-yellow-light: #f5e0a8;
+  /* Player colors — rich, warm palette */
+  --color-red: #dc3545;
+  --color-red-light: #f8d0d4;
+  --color-red-glow: rgba(220, 53, 69, 0.3);
+  --color-blue: #3b7dd8;
+  --color-blue-light: #c8ddf5;
+  --color-blue-glow: rgba(59, 125, 216, 0.3);
+  --color-green: #28a068;
+  --color-green-light: #c2e8d5;
+  --color-green-glow: rgba(40, 160, 104, 0.3);
+  --color-yellow: #e8a820;
+  --color-yellow-light: #f8eabd;
+  --color-yellow-glow: rgba(232, 168, 32, 0.3);
 
   /* Home stretches */
   --home-red: var(--color-red-light);
@@ -24,26 +31,36 @@
   --home-yellow: var(--color-yellow-light);
 
   /* UI */
-  --bg-primary: #faf9f6;
-  --bg-secondary: #f0ede6;
-  --bg-overlay: rgba(0, 0, 0, 0.5);
-  --text-primary: #1a1a1a;
-  --text-secondary: #5a5a5a;
+  --bg-primary: #faf8f4;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f5f2eb;
+  --bg-overlay: rgba(30, 25, 15, 0.45);
+  --text-primary: #2c2416;
+  --text-secondary: #7a7060;
   --text-on-color: #ffffff;
-  --border-color: #d1cdc4;
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.15);
+  --border-color: #e0d8c8;
+  --border-hover: #c8bea8;
+  --accent: #c87830;
+  --accent-light: #f8e8d4;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.06);
+  --shadow-glow: none;
 
   /* Dice */
   --dice-bg: #ffffff;
-  --dice-dots: #1a1a1a;
-  --dice-shadow: var(--shadow-md);
+  --dice-border: #d8d0be;
+  --dice-dots: #2c2416;
+  --dice-shadow: 0 3px 10px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --dice-active-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 
   /* Radius / spacing */
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
   --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-full: 50%;
 
   /* Typography */

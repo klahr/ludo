@@ -198,6 +198,41 @@
   border-color: var(--color-green);
 }
 
+.cheat-section {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cheat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cheat-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cheat-btn {
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-on-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cheat-btn:hover {
+  opacity: 0.85;
+}
+
 .about-text {
   font-size: 0.9rem;
   line-height: 1.6;

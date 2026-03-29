@@ -1,6 +1,5 @@
 /* ── Classic theme ── */
-/* Classic uses the base :root variables from variables.css */
-/* This file exists for symmetry — add classic-specific overrides here */
+/* Warm, wooden board-game aesthetic */
 [data-theme='classic'] {
-  /* Uses defaults from variables.css */
+  /* Uses base :root variables — add overrides here */
 }

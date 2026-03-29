@@ -1,105 +1,235 @@
 .dice-area {
   position: absolute;
-  bottom: -4rem;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
   z-index: 10;
+  pointer-events: none;
 }
 
 .dice {
-  width: 64px;
-  height: 64px;
-  background: var(--dice-bg);
-  border-radius: var(--radius-md);
-  border: 3px solid var(--border-color);
-  box-shadow: var(--dice-shadow);
+  width: 72px;
+  height: 72px;
+  background: linear-gradient(145deg, #fafafa, #e8e8e8);
+  border-radius: 12px;
+  border: none;
+  box-shadow:
+    4px 4px 10px rgba(0, 0, 0, 0.25),
+    -2px -2px 6px rgba(255, 255, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 12px;
   touch-action: none;
   cursor: default;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  pointer-events: auto;
+  will-change: transform;
+  position: relative;
 }
 
+/* Bevelled edge highlight */
+.dice::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+  border-right-color: rgba(0, 0, 0, 0.05);
+  pointer-events: none;
+}
+
+/* Pulsing glow behind dice when ready to roll */
 .dice--ready {
   cursor: grab;
-  animation: dice-pulse 2s ease-in-out infinite;
+}
+
+.dice--ready::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 18px;
+  background: radial-gradient(circle, rgba(255, 200, 50, 0.35), transparent 70%);
+  z-index: -1;
+  animation: dice-glow-pulse 1.5s ease-in-out infinite;
 }
 
 .dice--ready:hover {
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    6px 6px 16px rgba(0, 0, 0, 0.3),
+    -2px -2px 8px rgba(255, 255, 255, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='dark'] .dice--ready::after {
+  background: radial-gradient(circle, rgba(140, 120, 240, 0.4), transparent 70%);
+}
+
+[data-theme='neon'] .dice--ready::after {
+  background: radial-gradient(circle, rgba(0, 255, 255, 0.4), transparent 70%);
 }
 
 .dice--dragging {
   cursor: grabbing;
-  box-shadow: var(--shadow-lg);
   animation: none;
-  z-index: 100;
+  box-shadow:
+    8px 8px 24px rgba(0, 0, 0, 0.35),
+    -2px -2px 8px rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .dice--rolling {
-  animation: dice-roll 0.6s ease-out;
+  animation: none;
+  box-shadow:
+    6px 6px 20px rgba(0, 0, 0, 0.3),
+    -2px -2px 8px rgba(255, 255, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .dice--thrown {
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .dice-face {
-  display: grid;
-  grid-template-rows: repeat(3, 1fr);
-  grid-template-columns: repeat(3, 1fr);
+  position: relative;
   width: 100%;
   height: 100%;
-  gap: 2px;
 }
 
 .dice-dot {
-  width: 10px;
-  height: 10px;
+  position: absolute;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  background: var(--dice-dots);
-  align-self: center;
-  justify-self: center;
+  background: radial-gradient(circle at 40% 35%, #444, #1a1a1a);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 0.5px 0 rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
 }
 
 .dice-hint {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: var(--text-secondary);
   white-space: nowrap;
   text-align: center;
+  letter-spacing: 0.02em;
+  pointer-events: none;
 }
 
-@keyframes dice-pulse {
+/* Dark/Neon theme overrides */
+[data-theme='dark'] .dice {
+  background: linear-gradient(145deg, #3a3850, #2a2840);
+  box-shadow:
+    4px 4px 12px rgba(0, 0, 0, 0.5),
+    -2px -2px 6px rgba(80, 75, 110, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme='dark'] .dice::before {
+  border-color: rgba(255, 255, 255, 0.08);
+  border-bottom-color: rgba(0, 0, 0, 0.15);
+  border-right-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] .dice-dot {
+  background: radial-gradient(circle at 40% 35%, #ddd, #bbb);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.3),
+    0 0.5px 0 rgba(0, 0, 0, 0.3);
+}
+
+[data-theme='neon'] .dice {
+  background: linear-gradient(145deg, #181838, #101028);
+  box-shadow:
+    4px 4px 16px rgba(0, 0, 0, 0.6),
+    -2px -2px 8px rgba(0, 200, 255, 0.06),
+    0 0 20px rgba(0, 200, 255, 0.08),
+    inset 0 1px 0 rgba(0, 255, 255, 0.06);
+}
+
+[data-theme='neon'] .dice::before {
+  border-color: rgba(0, 255, 255, 0.1);
+  border-bottom-color: rgba(0, 0, 0, 0.2);
+}
+
+[data-theme='neon'] .dice-dot {
+  background: radial-gradient(circle at 40% 35%, #00ffff, #00aacc);
+  box-shadow:
+    0 0 6px rgba(0, 255, 255, 0.6),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+}
+
+/* Space theme */
+[data-theme='space'] .dice {
+  background: linear-gradient(145deg, #200850, #100430);
+  box-shadow:
+    4px 4px 16px rgba(0, 0, 0, 0.7),
+    -2px -2px 8px rgba(120, 60, 255, 0.08),
+    0 0 20px rgba(120, 60, 255, 0.1),
+    inset 0 1px 0 rgba(200, 140, 255, 0.1);
+}
+
+[data-theme='space'] .dice::before {
+  border-color: rgba(160, 100, 255, 0.15);
+  border-bottom-color: rgba(0, 0, 0, 0.3);
+}
+
+[data-theme='space'] .dice-dot {
+  background: radial-gradient(circle at 40% 35%, #c8a0ff, #8060e0);
+  box-shadow:
+    0 0 6px rgba(160, 100, 255, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2);
+}
+
+[data-theme='space'] .dice--ready::after {
+  background: radial-gradient(circle, rgba(120, 60, 255, 0.4), transparent 70%);
+}
+
+/* Unicorn theme */
+[data-theme='unicorn'] .dice {
+  background: linear-gradient(145deg, #fff4ff, #f0f0ff, #f0fff8);
+  box-shadow:
+    4px 4px 12px rgba(200, 100, 255, 0.15),
+    -2px -2px 6px rgba(255, 255, 255, 0.8),
+    0 0 12px rgba(255, 100, 180, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme='unicorn'] .dice::before {
+  border-color: rgba(200, 100, 255, 0.15);
+  border-bottom-color: rgba(200, 100, 255, 0.08);
+}
+
+[data-theme='unicorn'] .dice-dot {
+  background: radial-gradient(circle at 40% 35%, #a040d0, #7020a0);
+  box-shadow:
+    0 0 6px rgba(200, 80, 255, 0.4),
+    inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme='unicorn'] .dice--ready::after {
+  background: radial-gradient(circle,
+    rgba(255, 80, 144, 0.3),
+    rgba(96, 160, 255, 0.2),
+    transparent 70%);
+}
+
+@keyframes dice-glow-pulse {
   0%, 100% {
+    opacity: 0.6;
     transform: scale(1);
-    box-shadow: var(--shadow-md);
   }
   50% {
-    transform: scale(1.05);
-    box-shadow: var(--shadow-lg);
-  }
-}
-
-@keyframes dice-roll {
-  0% {
-    transform: rotate(0deg) scale(1.15);
-  }
-  25% {
-    transform: rotate(180deg) scale(0.9);
-  }
-  50% {
-    transform: rotate(360deg) scale(1.1);
-  }
-  75% {
-    transform: rotate(540deg) scale(0.95);
-  }
-  100% {
-    transform: rotate(720deg) scale(1);
+    opacity: 1;
+    transform: scale(1.3);
   }
 }
