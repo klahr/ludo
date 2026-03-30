@@ -12,7 +12,9 @@ export function App() {
   const winner = useGameStore((s) => s.winner);
   const players = useGameStore((s) => s.players);
   const turnCount = useGameStore((s) => s.turnCount);
-  const highscores = useGameStore((s) => s.highscores);
+  const gameMode = useGameStore((s) => s.gameMode);
+  const allHighscores = useGameStore((s) => s.highscores);
+  const highscores = allHighscores[gameMode] || [];
   const resetGame = useGameStore((s) => s.resetGame);
   const t = useTranslation();
 

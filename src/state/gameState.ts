@@ -69,7 +69,7 @@ const initialState: GameState = {
   consecutiveSixes: 0,
   settings: defaultSettings,
   lastCapture: null,
-  highscores: [],
+  highscores: { classic: [], duel: [] },
 };
 
 // ── Store ──
@@ -187,14 +187,19 @@ export const useGameStore = create<GameState & GameActions>()(
         const currentPlayer = movedPlayers[currentPlayerIndex];
         const isWinner = currentPlayer.finishedCount === currentPlayer.piecesPerPlayer;
 
+        const currentHighscores = get().highscores;
+        const mode = state.gameMode;
         const newHighscores = isWinner
-          ? addHighscore(get().highscores, {
-              playerName: currentPlayer.name,
-              playerColor: currentPlayer.color,
-              moves: state.turnCount,
-              date: new Date().toISOString(),
-            })
-          : get().highscores;
+          ? {
+              ...currentHighscores,
+              [mode]: addHighscore(currentHighscores[mode] || [], {
+                playerName: currentPlayer.name,
+                playerColor: currentPlayer.color,
+                moves: state.turnCount,
+                date: new Date().toISOString(),
+              }),
+            }
+          : currentHighscores;
 
         set({
           players: movedPlayers,

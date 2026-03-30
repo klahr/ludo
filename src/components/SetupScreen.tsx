@@ -45,7 +45,7 @@ export function SetupScreen() {
   const startGame = useGameStore((s) => s.startGame);
   const settings = useGameStore((s) => s.settings);
   const updateSettings = useGameStore((s) => s.updateSettings);
-  const highscores = useGameStore((s) => s.highscores);
+  const allHighscores = useGameStore((s) => s.highscores);
 
   const [gameMode, setGameMode] = useState<GameMode>('classic');
   const [players, setPlayers] = useState<PlayerSetup[]>([
@@ -276,10 +276,10 @@ export function SetupScreen() {
           />
         </div>
 
-        {highscores.length > 0 && (
+        {(allHighscores[gameMode]?.length > 0) && (
           <div className="setup-highscores">
             <h3 className="setup-hs-title">{t.bestWins}</h3>
-            {highscores.slice(0, 5).map((hs, i) => (
+            {allHighscores[gameMode].slice(0, 5).map((hs, i) => (
               <div key={i} className="setup-hs-row">
                 <span className="setup-hs-rank">#{i + 1}</span>
                 <span

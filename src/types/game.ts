@@ -59,6 +59,8 @@ export interface HighscoreEntry {
   date: string; // ISO date
 }
 
+export type HighscoresByMode = Record<GameMode, HighscoreEntry[]>;
+
 export interface GameState {
   phase: GamePhase;
   players: Player[];
@@ -70,7 +72,7 @@ export interface GameState {
   gameMode: GameMode;
   settings: GameSettings;
   lastCapture: CaptureEvent | null;
-  highscores: HighscoreEntry[];
+  highscores: HighscoresByMode;
 }
 
 export interface GameActions {
