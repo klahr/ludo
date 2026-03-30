@@ -140,7 +140,7 @@ export function GameBoard() {
               )),
           )}
 
-          <CenterStar activeColors={activeColors} />
+          <CenterStar activeColors={activeColors} duel={gameMode === 'duel'} />
 
           {players.map((player) =>
             player.pieces.map((piece) => (
@@ -206,28 +206,27 @@ function HomeBase({
   );
 }
 
-function CenterStar({ activeColors }: { activeColors: Set<PlayerColor> }) {
+function CenterStar({ activeColors, duel }: { activeColors: Set<PlayerColor>; duel: boolean }) {
   const center = SVG_SIZE / 2;
   const triSize = CELL * 1.2;
 
-  const triangles: { color: PlayerColor; points: string }[] = [
-    {
-      color: 'red',
-      points: `${center},${center} ${center - triSize},${center + triSize} ${center + triSize},${center + triSize}`,
-    },
-    {
-      color: 'green',
-      points: `${center},${center} ${center - triSize},${center - triSize} ${center - triSize},${center + triSize}`,
-    },
-    {
-      color: 'yellow',
-      points: `${center},${center} ${center - triSize},${center - triSize} ${center + triSize},${center - triSize}`,
-    },
-    {
-      color: 'blue',
-      points: `${center},${center} ${center + triSize},${center - triSize} ${center + triSize},${center + triSize}`,
-    },
-  ];
+  // Triangle directions: bottom, left, top, right
+  const bottom = `${center},${center} ${center - triSize},${center + triSize} ${center + triSize},${center + triSize}`;
+  const left = `${center},${center} ${center - triSize},${center - triSize} ${center - triSize},${center + triSize}`;
+  const top = `${center},${center} ${center - triSize},${center - triSize} ${center + triSize},${center - triSize}`;
+  const right = `${center},${center} ${center + triSize},${center - triSize} ${center + triSize},${center + triSize}`;
+
+  const triangles: { color: PlayerColor; points: string }[] = duel
+    ? [
+        { color: 'red', points: bottom },
+        { color: 'green', points: top },
+      ]
+    : [
+        { color: 'red', points: bottom },
+        { color: 'green', points: left },
+        { color: 'yellow', points: top },
+        { color: 'blue', points: right },
+      ];
 
   return (
     <g>
