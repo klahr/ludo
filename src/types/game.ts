@@ -79,4 +79,5 @@ export interface GameActions {
   resetGame: () => void;
   updateSettings: (settings: Partial<GameSettings>) => void;
   cheatWin: (playerIndex: number) => void;
+  toggleAutoplay: (playerIndex: number) => void;
 }

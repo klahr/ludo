@@ -55,6 +55,7 @@ export function GameBoard() {
             player={player}
             isActive={i === currentPlayerIndex && phase === 'playing'}
             position={player.color}
+            playerIndex={i}
           />
         ))}
 

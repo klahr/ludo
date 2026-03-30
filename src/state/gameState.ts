@@ -272,6 +272,21 @@ export const useGameStore = create<GameState & GameActions>()(
           phase: 'finished',
         });
       },
+
+      toggleAutoplay: (playerIndex) => {
+        set((state) => {
+          const newPlayers = state.players.map((p, i) => {
+            if (i !== playerIndex) return p;
+            if (p.isAI && p.aiDifficulty === 'average') {
+              // Turn off autoplay — revert to human
+              return { ...p, isAI: false, aiDifficulty: null };
+            }
+            // Turn on autoplay — set as average AI
+            return { ...p, isAI: true, aiDifficulty: 'average' as const };
+          });
+          return { players: newPlayers };
+        });
+      },
     }),
     {
       name: 'ludo-game-state',
