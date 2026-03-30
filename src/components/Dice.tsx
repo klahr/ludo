@@ -22,6 +22,7 @@ export function Dice() {
   const isRollingRef = useRef(false);
   const [spinFace, setSpinFace] = useState<number | null>(null);
   const lockedValue = useRef<number | null>(null);
+  const lastValue = useRef(1);
 
   const diceEl = useRef<HTMLDivElement>(null);
   const startPos = useRef({ x: 0, y: 0 });
@@ -30,19 +31,30 @@ export function Dice() {
   const velocityRef = useRef({ x: 0, y: 0 });
   const rafId = useRef(0);
 
-  const turnCount = useGameStore((s) => s.turnCount);
   const currentColor = players[currentPlayerIndex]?.color || 'red';
   const isAITurn = players[currentPlayerIndex]?.isAI ?? false;
   const canRoll = phase === 'playing' && !dice.hasThrown && !dice.isRolling && !isRolling && !isAITurn;
 
-  // Border highlight: fade in on turn start, fade out after delay
+  // Border highlight: re-enable on new turn or re-roll (6), after pawn animation
   const [highlightOn, setHighlightOn] = useState(false);
+  const needsRoll = phase === 'playing' && !dice.hasThrown && !isRolling;
   useEffect(() => {
-    if (phase !== 'playing') return;
-    setHighlightOn(true);
-    const timer = setTimeout(() => setHighlightOn(false), 300);
-    return () => clearTimeout(timer);
-  }, [turnCount, phase]);
+    if (!needsRoll) return;
+    // Delay so highlight appears after pawn animation completes
+    const showTimer = setTimeout(() => {
+      setHighlightOn(true);
+    }, 800);
+    if (isAITurn) {
+      const hideTimer = setTimeout(() => setHighlightOn(false), 1100);
+      return () => { clearTimeout(showTimer); clearTimeout(hideTimer); };
+    }
+    return () => clearTimeout(showTimer);
+  }, [needsRoll, isAITurn]);
+
+  // Turn off highlight when dragging starts
+  useEffect(() => {
+    if (isDragging) setHighlightOn(false);
+  }, [isDragging]);
 
   function applyTransform(x: number, y: number, rot: number, scale = 1, blur = 0) {
     if (diceEl.current) {
@@ -226,7 +238,9 @@ export function Dice() {
     return () => cancelAnimationFrame(rafId.current);
   }, []);
 
-  const displayValue = spinFace ?? lockedValue.current ?? dice.value ?? 1;
+  const resolvedValue = spinFace ?? lockedValue.current ?? dice.value ?? lastValue.current;
+  if (dice.value !== null) lastValue.current = dice.value;
+  const displayValue = resolvedValue;
   const dots = DOT_LAYOUTS[displayValue];
 
   return (
