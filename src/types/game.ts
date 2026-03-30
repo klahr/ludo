@@ -23,7 +23,8 @@ export interface Piece {
 export interface Player {
   color: PlayerColor;
   name: string;
-  pieces: [Piece, Piece, Piece, Piece];
+  pieces: Piece[];
+  piecesPerPlayer: number;
   finishedCount: number;
   isAI: boolean;
   aiDifficulty: AIDifficulty | null;
@@ -70,7 +71,7 @@ export interface GameState {
 }
 
 export interface GameActions {
-  startGame: (players: Pick<Player, 'color' | 'name' | 'isAI' | 'aiDifficulty'>[]) => void;
+  startGame: (players: Pick<Player, 'color' | 'name' | 'isAI' | 'aiDifficulty'>[], piecesPerPlayer?: number) => void;
   rollDice: () => void;
   movePiece: (pieceId: string) => void;
   skipTurn: () => void;

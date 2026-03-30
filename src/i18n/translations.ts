@@ -9,6 +9,7 @@ export interface TranslationStrings {
   addPlayer: string;
   removePlayer: string;
   humanPlayer: string;
+  pawnsPerPlayer: string;
 
   // Game
   rollDice: string;
@@ -67,6 +68,7 @@ const en: TranslationStrings = {
   addPlayer: 'Add Player',
   removePlayer: 'Remove',
   humanPlayer: 'Human',
+  pawnsPerPlayer: 'Pawns',
 
   rollDice: 'Roll Dice',
   dragDiceToRoll: 'Drag & release dice to roll',
@@ -119,6 +121,7 @@ const sv: TranslationStrings = {
   addPlayer: 'Lagg till spelare',
   removePlayer: 'Ta bort',
   humanPlayer: 'Människa',
+  pawnsPerPlayer: 'Pjäser',
 
   rollDice: 'Slå tärning',
   dragDiceToRoll: 'Dra och släpp tärningen för att slå',
@@ -171,6 +174,7 @@ const es: TranslationStrings = {
   addPlayer: 'Añadir jugador',
   removePlayer: 'Eliminar',
   humanPlayer: 'Humano',
+  pawnsPerPlayer: 'Fichas',
 
   rollDice: 'Lanzar dado',
   dragDiceToRoll: 'Arrastra y suelta el dado para lanzar',
@@ -223,6 +227,7 @@ const de: TranslationStrings = {
   addPlayer: 'Spieler hinzufügen',
   removePlayer: 'Entfernen',
   humanPlayer: 'Mensch',
+  pawnsPerPlayer: 'Figuren',
 
   rollDice: 'Würfeln',
   dragDiceToRoll: 'Würfel ziehen und loslassen',
@@ -275,6 +280,7 @@ const fr: TranslationStrings = {
   addPlayer: 'Ajouter un joueur',
   removePlayer: 'Supprimer',
   humanPlayer: 'Humain',
+  pawnsPerPlayer: 'Pions',
 
   rollDice: 'Lancer le dé',
   dragDiceToRoll: 'Glissez et relâchez le dé pour lancer',

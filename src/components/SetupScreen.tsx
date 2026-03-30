@@ -51,6 +51,7 @@ export function SetupScreen() {
     { color: 'red', name: '', type: 'human' },
     { color: 'blue', name: '', type: 'human' },
   ]);
+  const [piecesPerPlayer, setPiecesPerPlayer] = useState(4);
 
   const usedColors = players.map((p) => p.color);
   const availableColors = AVAILABLE_COLORS.filter((c) => !usedColors.includes(c));
@@ -98,7 +99,7 @@ export function SetupScreen() {
         aiDifficulty: profile?.difficulty ?? null,
       };
     });
-    startGame(configured);
+    startGame(configured, piecesPerPlayer);
   }
 
   return (
@@ -202,6 +203,21 @@ export function SetupScreen() {
             + {t.addPlayer}
           </button>
         )}
+
+        <div className="pawns-selector">
+          <label className="pawns-label">{t.pawnsPerPlayer}</label>
+          <div className="pawns-options">
+            {[1, 2, 3, 4].map((n) => (
+              <button
+                key={n}
+                className={`pawns-btn ${piecesPerPlayer === n ? 'active' : ''}`}
+                onClick={() => setPiecesPerPlayer(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <button className="start-btn" onClick={handleStart}>
           {t.startGame}

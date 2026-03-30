@@ -17,7 +17,6 @@ const CORNER_ROTATION: Record<PlayerColor, number> = {
 
 /** Max steps per piece: full loop + home stretch */
 const MAX_STEPS_PER_PIECE = BOARD_SIZE + HOME_STRETCH_SIZE; // 58
-const MAX_TOTAL = MAX_STEPS_PER_PIECE * 4; // 232
 
 function pieceProgress(piece: Piece): number {
   if (piece.status === 'home') return 0;
@@ -42,7 +41,8 @@ export function PlayerHUD({ player, isActive, position }: PlayerHUDProps) {
   const rotation = CORNER_ROTATION[position];
 
   const totalProgress = player.pieces.reduce((sum, p) => sum + pieceProgress(p), 0);
-  const percent = Math.round((totalProgress / MAX_TOTAL) * 100);
+  const maxTotal = MAX_STEPS_PER_PIECE * player.piecesPerPlayer;
+  const percent = Math.round((totalProgress / maxTotal) * 100);
 
   return (
     <div

@@ -23,14 +23,14 @@ function addHighscore(existing: HighscoreEntry[], entry: HighscoreEntry): Highsc
     .slice(0, MAX_HIGHSCORES);
 }
 
-function createPieces(color: PlayerColor): [Piece, Piece, Piece, Piece] {
-  return Array.from({ length: PIECES_PER_PLAYER }, (_, i) => ({
+function createPieces(color: PlayerColor, count: number): Piece[] {
+  return Array.from({ length: count }, (_, i) => ({
     id: `${color}-${i}`,
     color,
     status: 'home' as const,
     position: null,
     homeStretchPos: null,
-  })) as [Piece, Piece, Piece, Piece];
+  }));
 }
 
 function createPlayer(
@@ -38,11 +38,13 @@ function createPlayer(
   name: string,
   isAI = false,
   aiDifficulty: AIDifficulty | null = null,
+  piecesPerPlayer = PIECES_PER_PLAYER,
 ): Player {
   return {
     color,
     name,
-    pieces: createPieces(color),
+    pieces: createPieces(color, piecesPerPlayer),
+    piecesPerPlayer,
     finishedCount: 0,
     isAI,
     aiDifficulty,
@@ -76,14 +78,14 @@ export const useGameStore = create<GameState & GameActions>()(
     (set, get) => ({
       ...initialState,
 
-      startGame: (playerConfigs) => {
+      startGame: (playerConfigs, piecesPerPlayer = PIECES_PER_PLAYER) => {
         // Sort players in clockwise board order: red → green → yellow → blue
         const clockwiseOrder: PlayerColor[] = ['red', 'green', 'yellow', 'blue'];
         const sorted = [...playerConfigs].sort(
           (a, b) => clockwiseOrder.indexOf(a.color) - clockwiseOrder.indexOf(b.color),
         );
         const players = sorted.map((p) =>
-          createPlayer(p.color, p.name, p.isAI ?? false, p.aiDifficulty ?? null),
+          createPlayer(p.color, p.name, p.isAI ?? false, p.aiDifficulty ?? null, piecesPerPlayer),
         );
         set({
           phase: 'playing',
@@ -157,7 +159,7 @@ export const useGameStore = create<GameState & GameActions>()(
               position: move.newPosition,
               homeStretchPos: move.newHomeStretchPos,
             };
-          }) as [Piece, Piece, Piece, Piece];
+          });
 
           const finishedCount = newPieces.filter(
             (piece) => piece.status === 'finished',
@@ -167,7 +169,7 @@ export const useGameStore = create<GameState & GameActions>()(
         });
 
         const currentPlayer = movedPlayers[currentPlayerIndex];
-        const isWinner = currentPlayer.finishedCount === PIECES_PER_PLAYER;
+        const isWinner = currentPlayer.finishedCount === currentPlayer.piecesPerPlayer;
 
         const newHighscores = isWinner
           ? addHighscore(get().highscores, {
@@ -207,7 +209,7 @@ export const useGameStore = create<GameState & GameActions>()(
                     ? { ...piece, status: 'home' as const, position: null, homeStretchPos: null }
                     : piece,
                 );
-                return { ...p, pieces: newPieces as [Piece, Piece, Piece, Piece] };
+                return { ...p, pieces: newPieces };
               });
               return { players: updatedPlayers, lastCapture: captureEvent };
             });
@@ -261,8 +263,8 @@ export const useGameStore = create<GameState & GameActions>()(
             status: 'finished' as const,
             position: null,
             homeStretchPos: null,
-          })) as [Piece, Piece, Piece, Piece];
-          return { ...p, pieces: newPieces, finishedCount: 4 };
+          }));
+          return { ...p, pieces: newPieces, finishedCount: p.piecesPerPlayer };
         });
         set({
           players: newPlayers,
