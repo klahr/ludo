@@ -10,6 +10,7 @@ interface PlayerHUDProps {
   isActive: boolean;
   position: PlayerColor;
   playerIndex: number;
+  duel?: boolean;
 }
 
 const CORNER_ROTATION: Record<PlayerColor, number> = {
@@ -38,8 +39,10 @@ function pieceProgress(piece: Piece): number {
   return 0;
 }
 
-export function PlayerHUD({ player, isActive, position, playerIndex }: PlayerHUDProps) {
-  const rotation = CORNER_ROTATION[position];
+export function PlayerHUD({ player, isActive, position, playerIndex, duel }: PlayerHUDProps) {
+  const rotation = duel
+    ? (player.color === 'green' ? 180 : 0)
+    : CORNER_ROTATION[position];
   const toggleAutoplay = useGameStore((s) => s.toggleAutoplay);
   const phase = useGameStore((s) => s.phase);
   const t = useTranslation();
@@ -65,7 +68,7 @@ export function PlayerHUD({ player, isActive, position, playerIndex }: PlayerHUD
 
   return (
     <div
-      className={`player-hud player-hud--${position} ${isActive ? 'player-hud--active' : ''}`}
+      className={`player-hud player-hud--${position} ${isActive ? 'player-hud--active' : ''} ${duel ? 'player-hud--duel' : ''}`}
       style={{
         '--hud-color': `var(--color-${player.color})`,
         '--hud-glow': `var(--color-${player.color}-glow)`,

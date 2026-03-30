@@ -123,3 +123,91 @@ export const SEATING_ORDER: PlayerColor[] = ['red', 'green', 'yellow', 'blue'];
 
 /** Colors available for player selection */
 export const AVAILABLE_COLORS: PlayerColor[] = ['red', 'green', 'yellow', 'blue'];
+
+// ── Duel mode constants ──
+
+export const DUEL_BOARD_SIZE = 32;
+
+/**
+ * Duel board: symmetric rectangle using the standard Ludo cross columns.
+ * Left path on col 6, right path on col 8, home stretches on col 7.
+ * Top and bottom crosses are 3 wide (cols 6-8).
+ * Red at bottom, Green at top.
+ */
+export const DUEL_COLOR_CONFIG: Record<'red' | 'green', ColorConfig> = {
+  red: {
+    startPos: 0,
+    homeEntry: 30,    // index 30 = [7,14], adjacent to HS[0]=[7,13]
+    homeBaseCoords: [
+      [2, 11], [3, 11], [2, 12], [3, 12],
+    ],
+    homeStretchCoords: [
+      [7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8],
+    ],
+    rotation: 0,
+  },
+  green: {
+    startPos: 16,
+    homeEntry: 14,    // index 14 = [7,0], adjacent to HS[0]=[7,1]
+    homeBaseCoords: [
+      [11, 2], [12, 2], [11, 3], [12, 3],
+    ],
+    homeStretchCoords: [
+      [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6],
+    ],
+    rotation: 180,
+  },
+};
+
+export const DUEL_BOARD_PATH: [number, number][] = [
+  // Left column going up — indices 0-12
+  [6, 13], [6, 12], [6, 11], [6, 10], [6, 9],
+  [5, 8], [5, 7], [5, 6],              // middle 3 offset left
+  [6, 5], [6, 4], [6, 3], [6, 2], [6, 1],
+  // Top cross (3 wide) — indices 13-15
+  [6, 0], [7, 0], [8, 0],
+  // Right column going down — indices 16-28
+  [8, 1], [8, 2], [8, 3], [8, 4], [8, 5],
+  [9, 6], [9, 7], [9, 8],              // middle 3 offset right
+  [8, 9], [8, 10], [8, 11], [8, 12], [8, 13],
+  // Bottom cross (3 wide) — indices 29-31
+  [8, 14], [7, 14], [6, 14],
+];
+
+export const DUEL_SAFE_SQUARES: number[] = [0, 16];
+
+export const DUEL_AVAILABLE_COLORS: PlayerColor[] = ['red', 'green'];
+
+// ── Board config resolver ──
+
+import type { GameMode } from '../types/game';
+
+export interface BoardConfig {
+  boardSize: number;
+  boardPath: [number, number][];
+  colorConfig: Partial<Record<PlayerColor, ColorConfig>>;
+  safeSquares: number[];
+  availableColors: PlayerColor[];
+  homeStretchSize: number;
+}
+
+export function getBoardConfig(mode: GameMode): BoardConfig {
+  if (mode === 'duel') {
+    return {
+      boardSize: DUEL_BOARD_SIZE,
+      boardPath: DUEL_BOARD_PATH,
+      colorConfig: DUEL_COLOR_CONFIG,
+      safeSquares: DUEL_SAFE_SQUARES,
+      availableColors: DUEL_AVAILABLE_COLORS,
+      homeStretchSize: HOME_STRETCH_SIZE,
+    };
+  }
+  return {
+    boardSize: BOARD_SIZE,
+    boardPath: BOARD_PATH,
+    colorConfig: COLOR_CONFIG,
+    safeSquares: SAFE_SQUARES,
+    availableColors: AVAILABLE_COLORS,
+    homeStretchSize: HOME_STRETCH_SIZE,
+  };
+}

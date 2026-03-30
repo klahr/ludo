@@ -10,7 +10,7 @@ import type {
   GameSettings,
   HighscoreEntry,
 } from '../types/game';
-import { PIECES_PER_PLAYER, MAX_CONSECUTIVE_SIXES } from '../constants/board';
+import { PIECES_PER_PLAYER, MAX_CONSECUTIVE_SIXES, getBoardConfig } from '../constants/board';
 import { getLegalMoves } from './moves';
 
 // ── Helpers ──
@@ -65,6 +65,7 @@ const initialState: GameState = {
   dice: { value: null, isRolling: false, hasThrown: false },
   winner: null,
   turnCount: 0,
+  gameMode: 'classic',
   consecutiveSixes: 0,
   settings: defaultSettings,
   lastCapture: null,
@@ -78,18 +79,31 @@ export const useGameStore = create<GameState & GameActions>()(
     (set, get) => ({
       ...initialState,
 
-      startGame: (playerConfigs, piecesPerPlayer = PIECES_PER_PLAYER) => {
+      startGame: (playerConfigs, piecesPerPlayer = PIECES_PER_PLAYER, gameMode = 'classic', quickStart = false) => {
         // Sort players in clockwise board order: red → green → yellow → blue
         const clockwiseOrder: PlayerColor[] = ['red', 'green', 'yellow', 'blue'];
         const sorted = [...playerConfigs].sort(
           (a, b) => clockwiseOrder.indexOf(a.color) - clockwiseOrder.indexOf(b.color),
         );
-        const players = sorted.map((p) =>
-          createPlayer(p.color, p.name, p.isAI ?? false, p.aiDifficulty ?? null, piecesPerPlayer),
-        );
+        const bc = getBoardConfig(gameMode);
+        const players = sorted.map((p) => {
+          const player = createPlayer(p.color, p.name, p.isAI ?? false, p.aiDifficulty ?? null, piecesPerPlayer);
+          if (quickStart && player.pieces.length > 0) {
+            const config = bc.colorConfig[p.color];
+            if (config) {
+              player.pieces[0] = {
+                ...player.pieces[0],
+                status: 'active',
+                position: config.startPos,
+              };
+            }
+          }
+          return player;
+        });
         set({
           phase: 'playing',
           players,
+          gameMode,
           currentPlayerIndex: 0,
           dice: { value: null, isRolling: false, hasThrown: false },
           winner: null,
@@ -122,7 +136,8 @@ export const useGameStore = create<GameState & GameActions>()(
         // Auto-skip if no legal moves
         const currentState = get();
         const player = currentState.players[currentState.currentPlayerIndex];
-        const moves = getLegalMoves(player, value, currentState.players);
+        const bc = getBoardConfig(get().gameMode);
+        const moves = getLegalMoves(player, value, currentState.players, bc);
         if (moves.length === 0) {
           setTimeout(() => {
             get().skipTurn();
@@ -140,7 +155,8 @@ export const useGameStore = create<GameState & GameActions>()(
         const pieceIndex = player.pieces.findIndex((p) => p.id === pieceId);
         if (pieceIndex === -1) return;
 
-        const legalMoves = getLegalMoves(player, dice.value, players);
+        const bc = getBoardConfig(state.gameMode);
+        const legalMoves = getLegalMoves(player, dice.value, players, bc);
         const move = legalMoves.find((m) => m.pieceId === pieceId);
         if (!move) return;
 

@@ -47,3 +47,19 @@
   right: 0.5rem;
   transform: translate(20%, 20%);
 }
+
+/* Duel mode: centered above/below board, no tilt */
+.player-hud--duel.player-hud--red {
+  bottom: -3rem;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.player-hud--duel.player-hud--green,
+.player-hud--duel.player-hud--yellow {
+  top: -3rem;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useGameStore } from '../state/gameState';
 import { useTranslation } from '../i18n/useTranslation';
-import { AVAILABLE_COLORS } from '../constants/board';
+import { AVAILABLE_COLORS, DUEL_AVAILABLE_COLORS } from '../constants/board';
 import { languageFlags, languageNames } from '../i18n/translations';
-import type { PlayerColor, Language, AIDifficulty } from '../types/game';
+import type { PlayerColor, Language, AIDifficulty, GameMode } from '../types/game';
 import './SetupScreen.css';
 
 type AIName =
@@ -47,16 +47,36 @@ export function SetupScreen() {
   const updateSettings = useGameStore((s) => s.updateSettings);
   const highscores = useGameStore((s) => s.highscores);
 
+  const [gameMode, setGameMode] = useState<GameMode>('classic');
   const [players, setPlayers] = useState<PlayerSetup[]>([
     { color: 'red', name: '', type: 'human' },
     { color: 'blue', name: '', type: 'human' },
   ]);
   const [piecesPerPlayer, setPiecesPerPlayer] = useState(4);
+  const [quickStart, setQuickStart] = useState(false);
 
+  const isDuel = gameMode === 'duel';
+  const colorPool = isDuel ? DUEL_AVAILABLE_COLORS : AVAILABLE_COLORS;
   const usedColors = players.map((p) => p.color);
-  const availableColors = AVAILABLE_COLORS.filter((c) => !usedColors.includes(c));
+  const availableColors = colorPool.filter((c) => !usedColors.includes(c));
+
+  function switchMode(mode: GameMode) {
+    setGameMode(mode);
+    if (mode === 'duel') {
+      setPlayers([
+        { color: 'red', name: '', type: 'human' },
+        { color: 'green', name: '', type: 'human' },
+      ]);
+    } else {
+      setPlayers([
+        { color: 'red', name: '', type: 'human' },
+        { color: 'blue', name: '', type: 'human' },
+      ]);
+    }
+  }
 
   function addPlayer() {
+    if (isDuel) return;
     if (players.length >= 4 || availableColors.length === 0) return;
     // Default new players to AI
     setPlayers([
@@ -99,13 +119,28 @@ export function SetupScreen() {
         aiDifficulty: profile?.difficulty ?? null,
       };
     });
-    startGame(configured, piecesPerPlayer);
+    startGame(configured, piecesPerPlayer, gameMode, quickStart);
   }
 
   return (
     <div className="setup-screen">
       <div className="setup-card">
         <h1 className="setup-title">{t.gameTitle}</h1>
+
+        <div className="mode-selector">
+          <button
+            className={`mode-btn ${gameMode === 'classic' ? 'active' : ''}`}
+            onClick={() => switchMode('classic')}
+          >
+            Classic
+          </button>
+          <button
+            className={`mode-btn ${gameMode === 'duel' ? 'active' : ''}`}
+            onClick={() => switchMode('duel')}
+          >
+            Duel
+          </button>
+        </div>
 
         <div className="language-bar">
           {ALL_LANGUAGES.map((lang) => (
@@ -198,7 +233,7 @@ export function SetupScreen() {
           ))}
         </div>
 
-        {players.length < 4 && (
+        {!isDuel && players.length < 4 && (
           <button className="add-btn" onClick={addPlayer}>
             + {t.addPlayer}
           </button>
@@ -217,6 +252,16 @@ export function SetupScreen() {
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="pawns-selector">
+          <label className="pawns-label">{t.quickStart}</label>
+          <button
+            className={`toggle ${quickStart ? 'toggle--on' : ''}`}
+            onClick={() => setQuickStart(!quickStart)}
+          >
+            {quickStart ? t.on : t.off}
+          </button>
         </div>
 
         <button className="start-btn" onClick={handleStart}>

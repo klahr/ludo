@@ -1,18 +1,19 @@
 import { useGameStore } from '../state/gameState';
-import { BOARD_PATH, COLOR_CONFIG, SAFE_SQUARES } from '../constants/board';
+import { getBoardConfig } from '../constants/board';
 import { Piece } from './Piece';
 import { Dice } from './Dice';
 import { PlayerHUD } from './PlayerHUD';
 import { CaptureVFX } from './CaptureVFX';
 import { useAITurn } from '../ai/useAITurn';
 import type { PlayerColor } from '../types/game';
+import type { BoardConfig } from '../constants/board';
 import './GameBoard.css';
 
 /** Size of each cell in SVG units */
 const CELL = 40;
 /** Total SVG size: 15 cells */
 const SVG_SIZE = 15 * CELL;
-/** Center of a cell given grid coords */
+
 function cx(col: number): number {
   return col * CELL + CELL / 2;
 }
@@ -20,18 +21,16 @@ function cy(row: number): number {
   return row * CELL + CELL / 2;
 }
 
-/** Color for a main-path square — colored if it's a start position */
-function squareColor(index: number): string | undefined {
-  for (const [color, config] of Object.entries(COLOR_CONFIG)) {
-    if (config.startPos === index) return `var(--color-${color})`;
+function squareColor(index: number, bc: BoardConfig): string | undefined {
+  for (const [color, config] of Object.entries(bc.colorConfig)) {
+    if (config && config.startPos === index) return `var(--color-${color})`;
   }
   return undefined;
 }
 
-/** Map safe squares to player light color (only start positions) */
-function safeSquareColor(index: number): string {
-  for (const [color, config] of Object.entries(COLOR_CONFIG)) {
-    if (config.startPos === index) return `var(--color-${color}-light)`;
+function safeSquareColor(index: number, bc: BoardConfig): string {
+  for (const [color, config] of Object.entries(bc.colorConfig)) {
+    if (config && config.startPos === index) return `var(--color-${color}-light)`;
   }
   return 'var(--safe-square-marker)';
 }
@@ -40,15 +39,16 @@ export function GameBoard() {
   const players = useGameStore((s) => s.players);
   const currentPlayerIndex = useGameStore((s) => s.currentPlayerIndex);
   const phase = useGameStore((s) => s.phase);
+  const gameMode = useGameStore((s) => s.gameMode);
 
   useAITurn();
 
+  const bc = getBoardConfig(gameMode);
   const activeColors = new Set(players.map((p) => p.color));
 
   return (
     <div className="game-layout">
       <div className="board-container">
-        {/* Player HUDs anchored to board corners */}
         {players.map((player, i) => (
           <PlayerHUD
             key={player.color}
@@ -56,6 +56,7 @@ export function GameBoard() {
             isActive={i === currentPlayerIndex && phase === 'playing'}
             position={player.color}
             playerIndex={i}
+            duel={gameMode === 'duel'}
           />
         ))}
 
@@ -69,14 +70,8 @@ export function GameBoard() {
               <stop offset="0%" stopColor="var(--board-bg-flat)" stopOpacity="1" />
               <stop offset="100%" stopColor="var(--board-bg-flat)" stopOpacity="0.92" />
             </linearGradient>
-            <filter id="innerShadow">
-              <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur" />
-              <feOffset dx="0" dy="2" result="offsetBlur" />
-              <feComposite in="SourceGraphic" in2="offsetBlur" operator="over" />
-            </filter>
           </defs>
 
-          {/* Board background */}
           <rect
             width={SVG_SIZE}
             height={SVG_SIZE}
@@ -86,10 +81,10 @@ export function GameBoard() {
             strokeWidth="2.5"
           />
 
-          {/* Home bases (colored quadrants) */}
-          {(Object.entries(COLOR_CONFIG) as [PlayerColor, typeof COLOR_CONFIG.red][]).map(
+          {/* Home bases */}
+          {(Object.entries(bc.colorConfig) as [PlayerColor, typeof bc.colorConfig.red][]).map(
             ([color, config]) =>
-              activeColors.has(color) && (
+              config && activeColors.has(color) && (
                 <g key={`base-${color}`}>
                   <HomeBase color={color} coords={config.homeBaseCoords} />
                 </g>
@@ -97,9 +92,9 @@ export function GameBoard() {
           )}
 
           {/* Main path squares */}
-          {BOARD_PATH.map(([col, row], index) => {
-            const isSafe = SAFE_SQUARES.includes(index);
-            const startColor = squareColor(index);
+          {bc.boardPath.map(([col, row], index) => {
+            const isSafe = bc.safeSquares.includes(index);
+            const startColor = squareColor(index, bc);
             return (
               <g key={`sq-${index}`}>
                 <rect
@@ -117,7 +112,7 @@ export function GameBoard() {
                     cx={cx(col)}
                     cy={cy(row)}
                     r="4"
-                    fill={safeSquareColor(index)}
+                    fill={safeSquareColor(index, bc)}
                     opacity="0.8"
                   />
                 )}
@@ -126,9 +121,9 @@ export function GameBoard() {
           })}
 
           {/* Home stretch squares */}
-          {(Object.entries(COLOR_CONFIG) as [PlayerColor, typeof COLOR_CONFIG.red][]).map(
+          {(Object.entries(bc.colorConfig) as [PlayerColor, typeof bc.colorConfig.red][]).map(
             ([color, config]) =>
-              activeColors.has(color) &&
+              config && activeColors.has(color) &&
               config.homeStretchCoords.map(([col, row], i) => (
                 <rect
                   key={`hs-${color}-${i}`}
@@ -145,21 +140,14 @@ export function GameBoard() {
               )),
           )}
 
-          {/* Center triangle finish indicators */}
           <CenterStar activeColors={activeColors} />
 
-          {/* Game pieces */}
           {players.map((player) =>
             player.pieces.map((piece) => (
-              <Piece
-                key={piece.id}
-                piece={piece}
-                player={player}
-              />
+              <Piece key={piece.id} piece={piece} player={player} />
             )),
           )}
 
-          {/* Capture explosion VFX */}
           <CaptureVFX />
         </svg>
 
@@ -169,7 +157,6 @@ export function GameBoard() {
   );
 }
 
-/** Home base area — the big colored square with 4 piece slots */
 function HomeBase({
   color,
   coords,
@@ -177,7 +164,6 @@ function HomeBase({
   color: PlayerColor;
   coords: [number, number][];
 }) {
-  // Compute bounding box
   const minCol = Math.min(...coords.map(([c]) => c));
   const minRow = Math.min(...coords.map(([, r]) => r));
   const maxCol = Math.max(...coords.map(([c]) => c));
@@ -185,7 +171,6 @@ function HomeBase({
 
   return (
     <g>
-      {/* Background */}
       <rect
         x={(minCol - 0.5) * CELL}
         y={(minRow - 0.5) * CELL}
@@ -195,7 +180,6 @@ function HomeBase({
         fill={`var(--color-${color})`}
         opacity="0.15"
       />
-      {/* Inner white area with circles */}
       <rect
         x={(minCol - 0.15) * CELL}
         y={(minRow - 0.15) * CELL}
@@ -206,7 +190,6 @@ function HomeBase({
         stroke={`var(--color-${color})`}
         strokeWidth="2.5"
       />
-      {/* Piece slots */}
       {coords.map(([col, row], i) => (
         <circle
           key={i}
@@ -223,7 +206,6 @@ function HomeBase({
   );
 }
 
-/** Center star / finish area */
 function CenterStar({ activeColors }: { activeColors: Set<PlayerColor> }) {
   const center = SVG_SIZE / 2;
   const triSize = CELL * 1.2;

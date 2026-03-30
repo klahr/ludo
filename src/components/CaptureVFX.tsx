@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useGameStore } from '../state/gameState';
-import { BOARD_PATH } from '../constants/board';
+import { getBoardConfig } from '../constants/board';
 import { CELL } from './GameBoard';
 import type { CaptureEvent } from '../types/game';
 import './CaptureVFX.css';
@@ -18,6 +18,7 @@ interface Particle {
 
 export function CaptureVFX() {
   const lastCapture = useGameStore((s) => s.lastCapture);
+  const gameMode = useGameStore((s) => s.gameMode);
   const [activeVFX, setActiveVFX] = useState<{
     event: CaptureEvent;
     particles: Particle[];
@@ -26,7 +27,8 @@ export function CaptureVFX() {
   } | null>(null);
 
   const createParticles = useCallback((event: CaptureEvent) => {
-    const [col, row] = BOARD_PATH[event.boardPosition];
+    const bc = getBoardConfig(gameMode);
+    const [col, row] = bc.boardPath[event.boardPosition];
     const cx = col * CELL + CELL / 2;
     const cy = row * CELL + CELL / 2;
 
@@ -69,7 +71,7 @@ export function CaptureVFX() {
     }
 
     return { event, particles, cx, cy };
-  }, []);
+  }, [gameMode]);
 
   useEffect(() => {
     if (!lastCapture) return;

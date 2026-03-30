@@ -1,9 +1,9 @@
 import type { Player, AIDifficulty } from '../types/game';
 import type { LegalMove } from '../state/moves';
-import { COLOR_CONFIG, BOARD_SIZE } from '../constants/board';
+import type { BoardConfig } from '../constants/board';
 
 /** Score a single move for AI evaluation */
-function scoreMove(move: LegalMove, player: Player, allPlayers: Player[]): number {
+function scoreMove(move: LegalMove, player: Player, allPlayers: Player[], bc: BoardConfig): number {
   let score = 0;
 
   // Finishing a piece is the best possible outcome
@@ -38,9 +38,9 @@ function scoreMove(move: LegalMove, player: Player, allPlayers: Player[]): numbe
 
   // Prefer advancing pieces that are further along (closer to finishing)
   if (move.newPosition !== null) {
-    const config = COLOR_CONFIG[player.color];
+    const config = bc.colorConfig[player.color]!;
     const distFromStart =
-      (move.newPosition - config.startPos + BOARD_SIZE) % BOARD_SIZE;
+      (move.newPosition - config.startPos + bc.boardSize) % bc.boardSize;
     score += distFromStart * 0.2;
   }
 
@@ -52,7 +52,7 @@ function scoreMove(move: LegalMove, player: Player, allPlayers: Player[]): numbe
         if (op.status !== 'active' || op.position === null) continue;
         // Opponent is close behind us — risky position
         const dist =
-          (move.newPosition - op.position + BOARD_SIZE) % BOARD_SIZE;
+          (move.newPosition - op.position + bc.boardSize) % bc.boardSize;
         if (dist <= 6 && dist > 0) {
           score -= 8;
         }
@@ -69,12 +69,13 @@ export function pickAIMove(
   difficulty: AIDifficulty,
   player: Player,
   allPlayers: Player[],
+  bc: BoardConfig,
 ): LegalMove {
   if (moves.length === 1) return moves[0];
 
   const scored = moves.map((move) => ({
     move,
-    score: scoreMove(move, player, allPlayers),
+    score: scoreMove(move, player, allPlayers, bc),
   }));
 
   scored.sort((a, b) => b.score - a.score);

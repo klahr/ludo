@@ -10,6 +10,8 @@ export type GamePhase = 'setup' | 'playing' | 'finished';
 
 export type ThemeName = 'classic' | 'dark' | 'neon';
 
+export type GameMode = 'classic' | 'duel';
+
 export type Language = 'en' | 'sv' | 'es' | 'de' | 'fr';
 
 export interface Piece {
@@ -65,13 +67,14 @@ export interface GameState {
   winner: PlayerColor | null;
   turnCount: number;
   consecutiveSixes: number; // 3 sixes in a row = lose turn
+  gameMode: GameMode;
   settings: GameSettings;
   lastCapture: CaptureEvent | null;
   highscores: HighscoreEntry[];
 }
 
 export interface GameActions {
-  startGame: (players: Pick<Player, 'color' | 'name' | 'isAI' | 'aiDifficulty'>[], piecesPerPlayer?: number) => void;
+  startGame: (players: Pick<Player, 'color' | 'name' | 'isAI' | 'aiDifficulty'>[], piecesPerPlayer?: number, gameMode?: GameMode, quickStart?: boolean) => void;
   rollDice: () => void;
   movePiece: (pieceId: string) => void;
   skipTurn: () => void;
