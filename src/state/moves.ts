@@ -58,8 +58,8 @@ function computeMove(
     );
     if (ownAtStart) return null;
 
-    // Check for captures at start position
-    const captureId = findCapture(config.startPos, player, allPlayers);
+    // Check for captures at start position — always allowed on own start
+    const captureId = findCapture(config.startPos, player, allPlayers, true);
 
     return {
       pieceId: piece.id,
@@ -159,14 +159,16 @@ function computeMove(
 
 /**
  * Find an opponent piece at a position that can be captured.
- * Pieces on safe squares cannot be captured.
+ * Pieces on safe squares cannot be captured, unless forceCapture is true
+ * (used when a player enters from home onto their own start square).
  */
 function findCapture(
   position: number,
   currentPlayer: Player,
   allPlayers: Player[],
+  forceCapture = false,
 ): string | null {
-  if (SAFE_SQUARES.includes(position)) return null;
+  if (!forceCapture && SAFE_SQUARES.includes(position)) return null;
 
   for (const otherPlayer of allPlayers) {
     if (otherPlayer.color === currentPlayer.color) continue;

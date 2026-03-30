@@ -1,5 +1,5 @@
 import { useGameStore } from '../state/gameState';
-import { BOARD_PATH, COLOR_CONFIG, SAFE_SQUARES } from '../constants/board';
+import { BOARD_PATH, COLOR_CONFIG, SAFE_SQUARES, BOARD_SIZE } from '../constants/board';
 import { Piece } from './Piece';
 import { Dice } from './Dice';
 import { PlayerHUD } from './PlayerHUD';
@@ -26,6 +26,16 @@ function squareColor(index: number): string | undefined {
     if (config.startPos === index) return `var(--color-${color})`;
   }
   return undefined;
+}
+
+/** Map safe squares to the nearest player's light color */
+function safeSquareColor(index: number): string {
+  // Each color owns a 13-square segment starting from their startPos
+  for (const [color, config] of Object.entries(COLOR_CONFIG)) {
+    const dist = (index - config.startPos + BOARD_SIZE) % BOARD_SIZE;
+    if (dist <= 12) return `var(--color-${color}-light)`;
+  }
+  return 'var(--safe-square-marker)';
 }
 
 export function GameBoard() {
@@ -108,8 +118,8 @@ export function GameBoard() {
                     cx={cx(col)}
                     cy={cy(row)}
                     r="4"
-                    fill="var(--safe-square-marker)"
-                    opacity="0.7"
+                    fill={safeSquareColor(index)}
+                    opacity="0.8"
                   />
                 )}
               </g>
