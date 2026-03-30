@@ -207,6 +207,14 @@ export function SetupScreen() {
           {t.startGame}
         </button>
 
+        <div className="donate-wrapper">
+          {/* @ts-expect-error Stripe web component */}
+          <stripe-buy-button
+            buy-button-id="buy_btn_1TGdw4J2tiNkkhn0XdI0jzd0"
+            publishable-key="pk_live_51NyKuFJ2tiNkkhn0iHvdFGi21x3wg6lC7FJqZfyReNXgfTFTWVMeRCpHYsP4qtoQRwyNF7R23QMuJnSgRQMgsTHb001DGQqqV8"
+          />
+        </div>
+
         {highscores.length > 0 && (
           <div className="setup-highscores">
             <h3 className="setup-hs-title">{t.bestWins}</h3>

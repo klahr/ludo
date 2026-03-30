@@ -209,6 +209,11 @@
   transform: translateY(0);
 }
 
+.donate-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
 .setup-highscores {
   padding-top: 0.75rem;
   border-top: 1px solid var(--border-color);
