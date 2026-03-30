@@ -214,13 +214,11 @@ export const useGameStore = create<GameState & GameActions>()(
           }, captureDelay);
         }
 
-        // After moving: if rolled a 6 (and no penalty), same player goes again
-        if (!isWinner && dice.value !== 6) {
-          const turnDelay = hasCapture ? animSteps * STEP_MS + 800 : 600;
-          setTimeout(() => get().nextTurn(), turnDelay);
-        } else if (!isWinner && dice.value === 6 && hasCapture) {
-          // Rolled a 6 with capture — wait for capture animation before next roll
-          // (no nextTurn needed, same player goes again)
+        // After moving: same player goes again if rolled a 6, captured, or finished a piece
+        const justFinished = move.newStatus === 'finished';
+        const bonusRoll = dice.value === 6 || hasCapture || justFinished;
+        if (!isWinner && !bonusRoll) {
+          setTimeout(() => get().nextTurn(), 600);
         }
       },
 
