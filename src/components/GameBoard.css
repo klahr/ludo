@@ -13,6 +13,11 @@
   flex-shrink: 0;
 }
 
+.board-container--duel {
+  width: min(78dvh, 85vw);
+  height: min(78dvh, 85vw);
+}
+
 .board-svg {
   width: 100%;
   height: 100%;
@@ -48,18 +53,18 @@
   transform: translate(20%, 20%);
 }
 
-/* Duel mode: centered above/below board, no tilt */
+/* Duel mode: centered above/below board, outside the board */
 .player-hud--duel.player-hud--red {
-  bottom: -3rem;
+  bottom: 0;
   left: 50%;
   right: auto;
-  transform: translateX(-50%);
+  transform: translate(-50%, 110%);
 }
 
 .player-hud--duel.player-hud--green,
 .player-hud--duel.player-hud--yellow {
-  top: -3rem;
+  top: 0;
   left: 50%;
   right: auto;
-  transform: translateX(-50%);
+  transform: translate(-50%, -110%);
 }

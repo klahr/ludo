@@ -48,7 +48,7 @@ export function GameBoard() {
 
   return (
     <div className="game-layout">
-      <div className="board-container">
+      <div className={`board-container ${gameMode === 'duel' ? 'board-container--duel' : ''}`}>
         {players.map((player, i) => (
           <PlayerHUD
             key={player.color}
