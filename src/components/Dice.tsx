@@ -19,7 +19,9 @@ export function Dice() {
   const currentPlayerIndex = useGameStore((s) => s.currentPlayerIndex);
   const [isDragging, setIsDragging] = useState(false);
   const [isRolling, setIsRolling] = useState(false);
+  const isRollingRef = useRef(false);
   const [spinFace, setSpinFace] = useState<number | null>(null);
+  const lockedValue = useRef<number | null>(null);
 
   const diceEl = useRef<HTMLDivElement>(null);
   const startPos = useRef({ x: 0, y: 0 });
@@ -28,12 +30,24 @@ export function Dice() {
   const velocityRef = useRef({ x: 0, y: 0 });
   const rafId = useRef(0);
 
+  const turnCount = useGameStore((s) => s.turnCount);
+  const currentColor = players[currentPlayerIndex]?.color || 'red';
   const isAITurn = players[currentPlayerIndex]?.isAI ?? false;
   const canRoll = phase === 'playing' && !dice.hasThrown && !dice.isRolling && !isRolling && !isAITurn;
 
-  function applyTransform(x: number, y: number, rot: number, scale = 1) {
+  // Border highlight: fade in on turn start, fade out after delay
+  const [highlightOn, setHighlightOn] = useState(false);
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    setHighlightOn(true);
+    const timer = setTimeout(() => setHighlightOn(false), 300);
+    return () => clearTimeout(timer);
+  }, [turnCount, phase]);
+
+  function applyTransform(x: number, y: number, rot: number, scale = 1, blur = 0) {
     if (diceEl.current) {
       diceEl.current.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${scale})`;
+      diceEl.current.style.filter = blur > 0.01 ? `blur(${blur}px)` : 'none';
     }
   }
 
@@ -51,7 +65,7 @@ export function Dice() {
       const endY = fromY + Math.sin(angle) * travelDist;
       const totalRot = (3 + Math.random() * 4) * 360 * (Math.random() > 0.5 ? 1 : -1);
 
-      setIsRolling(true);
+      setIsRolling(true); isRollingRef.current = true;
       setSpinFace(Math.floor(Math.random() * 6) + 1);
 
       const flickerInterval = setInterval(() => {
@@ -70,14 +84,19 @@ export function Dice() {
         const y = fromY + (endY - fromY) * ease;
         const rot = totalRot * ease;
 
-        applyTransform(x, y, rot, 1 - 0.05 * Math.sin(progress * Math.PI));
+        const speed = 1 - progress; // 1 at start, 0 at end
+        const blur = speed * speed * 3; // max 3px, drops fast
+
+        applyTransform(x, y, rot, 1 - 0.05 * Math.sin(progress * Math.PI), blur);
 
         if (progress < 1) {
           rafId.current = requestAnimationFrame(animateTumble);
         } else {
           clearInterval(flickerInterval);
           rollDice();
+          lockedValue.current = useGameStore.getState().dice.value;
           setSpinFace(null);
+          applyTransform(endX, endY, totalRot, 1, 0);
           settleBack(endX, endY, totalRot);
         }
       }
@@ -97,7 +116,8 @@ export function Dice() {
             rafId.current = requestAnimationFrame(animateSettle);
           } else {
             applyTransform(0, 0, 0);
-            setIsRolling(false);
+            lockedValue.current = null;
+            setIsRolling(false); isRollingRef.current = false;
           }
         }
 
@@ -112,12 +132,12 @@ export function Dice() {
   // Listen for AI roll events
   useEffect(() => {
     function handleAIRoll() {
-      if (isRolling) return;
+      if (isRollingRef.current) return;
       doTumbleAnimation(0, 0);
     }
     window.addEventListener('ai-roll-dice', handleAIRoll);
     return () => window.removeEventListener('ai-roll-dice', handleAIRoll);
-  }, [doTumbleAnimation, isRolling]);
+  }, [doTumbleAnimation]);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent) => {
@@ -181,7 +201,7 @@ export function Dice() {
     const endY = dy + dirY * travelDist + (Math.random() - 0.5) * 40;
     const totalRot = (3 + Math.random() * 4) * 360 * (Math.random() > 0.5 ? 1 : -1);
 
-    setIsRolling(true);
+    setIsRolling(true); isRollingRef.current = true;
     setSpinFace(Math.floor(Math.random() * 6) + 1);
 
     const flickerInterval = setInterval(() => {
@@ -200,14 +220,19 @@ export function Dice() {
       const y = dy + (endY - dy) * ease;
       const rot = totalRot * ease;
 
-      applyTransform(x, y, rot, 1 - 0.05 * Math.sin(progress * Math.PI));
+      const speed = 1 - progress;
+      const blur = speed * speed * 3;
+
+      applyTransform(x, y, rot, 1 - 0.05 * Math.sin(progress * Math.PI), blur);
 
       if (progress < 1) {
         rafId.current = requestAnimationFrame(animateTumble);
       } else {
         clearInterval(flickerInterval);
         rollDice();
+        lockedValue.current = useGameStore.getState().dice.value;
         setSpinFace(null);
+        applyTransform(endX, endY, totalRot, 1, 0);
 
         const settleStart = performance.now();
         const settleDuration = 350;
@@ -223,7 +248,8 @@ export function Dice() {
             rafId.current = requestAnimationFrame(animateSettle);
           } else {
             applyTransform(0, 0, 0);
-            setIsRolling(false);
+            lockedValue.current = null;
+            setIsRolling(false); isRollingRef.current = false;
           }
         }
 
@@ -238,7 +264,7 @@ export function Dice() {
     return () => cancelAnimationFrame(rafId.current);
   }, []);
 
-  const displayValue = spinFace ?? dice.value ?? 1;
+  const displayValue = spinFace ?? lockedValue.current ?? dice.value ?? 1;
   const dots = DOT_LAYOUTS[displayValue];
 
   return (
@@ -250,10 +276,12 @@ export function Dice() {
           isDragging ? 'dice--dragging' : '',
           isRolling ? 'dice--rolling' : '',
           canRoll ? 'dice--ready' : '',
+          highlightOn ? 'dice--highlight-on' : 'dice--highlight-off',
           dice.hasThrown && !isRolling ? 'dice--thrown' : '',
         ]
           .filter(Boolean)
           .join(' ')}
+        style={{ '--dice-player-color': `var(--color-${currentColor})` } as React.CSSProperties}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

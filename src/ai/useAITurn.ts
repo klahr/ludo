@@ -3,7 +3,7 @@ import { useGameStore } from '../state/gameState';
 import { getLegalMoves } from '../state/moves';
 import { pickAIMove } from './aiPlayer';
 
-const AI_ROLL_DELAY = 900;
+const AI_ROLL_DELAY = 1200; // must be > tumble(700) + settle(350)
 const AI_MOVE_DELAY = 700;
 
 export function useAITurn(): void {

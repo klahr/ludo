@@ -45,35 +45,34 @@
   pointer-events: none;
 }
 
-/* Pulsing glow behind dice when ready to roll */
+/* Border highlight: instant on, slow fade out */
+.dice--highlight-on {
+  border: 3px solid var(--dice-player-color);
+  box-shadow:
+    4px 4px 10px rgba(0, 0, 0, 0.25),
+    -2px -2px 6px rgba(255, 255, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 0 12px var(--dice-player-color);
+  transition: none;
+}
+
+.dice--highlight-off {
+  border: 3px solid transparent;
+  transition: border-color 3s ease-out, box-shadow 3s ease-out;
+}
+
 .dice--ready {
   cursor: grab;
 }
 
-.dice--ready::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border-radius: 18px;
-  background: radial-gradient(circle, rgba(255, 200, 50, 0.35), transparent 70%);
-  z-index: -1;
-  animation: dice-glow-pulse 1.5s ease-in-out infinite;
-}
-
 .dice--ready:hover {
+  border-color: var(--dice-player-color);
   box-shadow:
     6px 6px 16px rgba(0, 0, 0, 0.3),
     -2px -2px 8px rgba(255, 255, 255, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.05);
-}
-
-[data-theme='dark'] .dice--ready::after {
-  background: radial-gradient(circle, rgba(140, 120, 240, 0.4), transparent 70%);
-}
-
-[data-theme='neon'] .dice--ready::after {
-  background: radial-gradient(circle, rgba(0, 255, 255, 0.4), transparent 70%);
+    0 0 20px var(--dice-player-color);
+  animation: none;
 }
 
 .dice--dragging {
@@ -168,68 +167,3 @@
     inset 0 1px 2px rgba(255, 255, 255, 0.2);
 }
 
-/* Space theme */
-[data-theme='space'] .dice {
-  background: linear-gradient(145deg, #200850, #100430);
-  box-shadow:
-    4px 4px 16px rgba(0, 0, 0, 0.7),
-    -2px -2px 8px rgba(120, 60, 255, 0.08),
-    0 0 20px rgba(120, 60, 255, 0.1),
-    inset 0 1px 0 rgba(200, 140, 255, 0.1);
-}
-
-[data-theme='space'] .dice::before {
-  border-color: rgba(160, 100, 255, 0.15);
-  border-bottom-color: rgba(0, 0, 0, 0.3);
-}
-
-[data-theme='space'] .dice-dot {
-  background: radial-gradient(circle at 40% 35%, #c8a0ff, #8060e0);
-  box-shadow:
-    0 0 6px rgba(160, 100, 255, 0.5),
-    inset 0 1px 2px rgba(255, 255, 255, 0.2);
-}
-
-[data-theme='space'] .dice--ready::after {
-  background: radial-gradient(circle, rgba(120, 60, 255, 0.4), transparent 70%);
-}
-
-/* Unicorn theme */
-[data-theme='unicorn'] .dice {
-  background: linear-gradient(145deg, #fff4ff, #f0f0ff, #f0fff8);
-  box-shadow:
-    4px 4px 12px rgba(200, 100, 255, 0.15),
-    -2px -2px 6px rgba(255, 255, 255, 0.8),
-    0 0 12px rgba(255, 100, 180, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-[data-theme='unicorn'] .dice::before {
-  border-color: rgba(200, 100, 255, 0.15);
-  border-bottom-color: rgba(200, 100, 255, 0.08);
-}
-
-[data-theme='unicorn'] .dice-dot {
-  background: radial-gradient(circle at 40% 35%, #a040d0, #7020a0);
-  box-shadow:
-    0 0 6px rgba(200, 80, 255, 0.4),
-    inset 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-
-[data-theme='unicorn'] .dice--ready::after {
-  background: radial-gradient(circle,
-    rgba(255, 80, 144, 0.3),
-    rgba(96, 160, 255, 0.2),
-    transparent 70%);
-}
-
-@keyframes dice-glow-pulse {
-  0%, 100% {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.3);
-  }
-}

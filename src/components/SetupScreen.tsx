@@ -19,16 +19,16 @@ interface PlayerSetup {
   type: PlayerType;
 }
 
-const AI_PROFILES: Record<AIName, { name: string; difficulty: AIDifficulty; label: string }> = {
-  knutlennart: { name: 'Knutlennart', difficulty: 'expert', label: 'Knutlennart ★★★' },
-  gretalina:   { name: 'Gretalina',   difficulty: 'expert', label: 'Gretalina ★★★' },
-  perfred:     { name: 'Perfred',     difficulty: 'expert', label: 'Perfred ★★★' },
-  evalouise:   { name: 'Evalouise',   difficulty: 'average', label: 'Evalouise ★★' },
-  bojons:      { name: 'Bojöns',      difficulty: 'average', label: 'Bojöns ★★' },
-  mialinn:     { name: 'Mialinn',     difficulty: 'average', label: 'Mialinn ★★' },
-  idamy:       { name: 'Idamy',       difficulty: 'bad', label: 'Idamy ★' },
-  kimbo:       { name: 'Kimbo',       difficulty: 'bad', label: 'Kimbo ★' },
-  lenafia:     { name: 'Lenafia',     difficulty: 'bad', label: 'Lenafia ★' },
+const AI_PROFILES: Record<AIName, { name: string; difficulty: AIDifficulty }> = {
+  knutlennart: { name: 'Knutlennart', difficulty: 'expert' },
+  gretalina:   { name: 'Gretalina',   difficulty: 'expert' },
+  perfred:     { name: 'Perfred',     difficulty: 'expert' },
+  evalouise:   { name: 'Evalouise',   difficulty: 'average' },
+  bojons:      { name: 'Bojöns',      difficulty: 'average' },
+  mialinn:     { name: 'Mialinn',     difficulty: 'average' },
+  idamy:       { name: 'Idamy',       difficulty: 'bad' },
+  kimbo:       { name: 'Kimbo',       difficulty: 'bad' },
+  lenafia:     { name: 'Lenafia',     difficulty: 'bad' },
 };
 
 const AI_NAMES: AIName[] = [
@@ -154,17 +154,17 @@ export function SetupScreen() {
                 <option value="human">{t.humanPlayer}</option>
                 <optgroup label="★★★">
                   {AI_NAMES.filter((n) => AI_PROFILES[n].difficulty === 'expert').map((n) => (
-                    <option key={n} value={n}>{AI_PROFILES[n].label}</option>
+                    <option key={n} value={n}>{AI_PROFILES[n].name}</option>
                   ))}
                 </optgroup>
                 <optgroup label="★★">
                   {AI_NAMES.filter((n) => AI_PROFILES[n].difficulty === 'average').map((n) => (
-                    <option key={n} value={n}>{AI_PROFILES[n].label}</option>
+                    <option key={n} value={n}>{AI_PROFILES[n].name}</option>
                   ))}
                 </optgroup>
                 <optgroup label="★">
                   {AI_NAMES.filter((n) => AI_PROFILES[n].difficulty === 'bad').map((n) => (
-                    <option key={n} value={n}>{AI_PROFILES[n].label}</option>
+                    <option key={n} value={n}>{AI_PROFILES[n].name}</option>
                   ))}
                 </optgroup>
               </select>

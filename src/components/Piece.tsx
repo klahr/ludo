@@ -186,19 +186,26 @@ export function Piece({
     if (steps.length === 0) {
       // No intermediate steps — just go to final position
       const pos = getPiecePosition(piece);
-      controls.start(pos, { type: 'spring', stiffness: 200, damping: 20 });
+      controls.start({ ...pos, scale: 1 }, { type: 'spring', stiffness: 200, damping: 20 });
       return;
     }
 
-    // Animate through each step sequentially
+    // Animate through each step sequentially with hop effect
     let cancelled = false;
     (async () => {
-      for (const step of steps) {
+      for (let i = 0; i < steps.length; i++) {
         if (cancelled) break;
-        await controls.start(step, {
-          duration: STEP_DURATION,
-          ease: 'easeInOut',
-        });
+        // Lift up
+        await controls.start(
+          { ...steps[i], scale: 1.35 },
+          { duration: STEP_DURATION * 0.5, ease: 'easeOut' },
+        );
+        if (cancelled) break;
+        // Land down
+        await controls.start(
+          { scale: 1 },
+          { duration: STEP_DURATION * 0.5, ease: 'easeIn' },
+        );
       }
     })();
 
@@ -208,7 +215,7 @@ export function Piece({
   // Set initial position
   useEffect(() => {
     const pos = getPiecePosition(piece);
-    controls.set(pos);
+    controls.set({ ...pos, scale: 1 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
