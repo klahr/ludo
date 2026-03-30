@@ -1,18 +1,22 @@
 # Ludo
 
-A modern, interactive web-based Ludo (Pachisi) board game built with React and TypeScript.
-
-Designed for tablets placed flat on a table — player HUDs rotate to face each player's seating position.
+A web-based Ludo board game designed for 2-4 players on a single device, optimized for tablets in landscape mode.
 
 ## Features
 
-- 2-4 players on a single device
-- Drag-and-drop dice rolling
-- Animated piece movement
-- Game state persists in localStorage (resume after reload)
-- PWA with offline support
-- 3 themes: Classic, Dark, Neon
-- 5 languages: English, Svenska, Espanol, Deutsch, Francais
+- **Drag-and-drop dice** -- drag the dice to roll
+- **Animated pieces** -- smooth movement powered by Framer Motion
+- **AI players** -- play against computer opponents
+- **Rotating HUDs** -- each player's interface faces their seating position
+- **Themes** -- Classic, Dark, and Neon
+- **Languages** -- English, Swedish, Spanish, German, and French
+- **Highscores** -- track wins across sessions
+- **Offline support** -- installable as a PWA with service worker caching
+- **Persistent state** -- resume your game after a page reload
+
+## Tech stack
+
+React 19, TypeScript, Vite, Zustand, Framer Motion, dnd-kit.
 
 ## Getting started
 
@@ -21,13 +25,12 @@ npm install
 npm run dev
 ```
 
-## Build
+Build for production:
 
 ```sh
 npm run build
-npm run preview
 ```
 
 ## License
 
-[GPL-3.0](LICENSE)
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
