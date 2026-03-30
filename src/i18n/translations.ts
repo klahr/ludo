@@ -11,6 +11,8 @@ export interface TranslationStrings {
   humanPlayer: string;
   pawnsPerPlayer: string;
   quickStart: string;
+  modeClassic: string;
+  modeDuel: string;
 
   // Game
   rollDice: string;
@@ -71,6 +73,8 @@ const en: TranslationStrings = {
   humanPlayer: 'Human',
   pawnsPerPlayer: 'Pawns',
   quickStart: 'Quick Start',
+  modeClassic: 'Classic',
+  modeDuel: 'Duel',
 
   rollDice: 'Roll Dice',
   dragDiceToRoll: 'Drag & release dice to roll',
@@ -87,7 +91,7 @@ const en: TranslationStrings = {
   menu: 'Menu',
   settings: 'Settings',
   about: 'About',
-  resetGame: 'Reset Game',
+  resetGame: 'Main Menu',
   resetConfirm: 'Are you sure? All progress will be lost.',
   language: 'Language',
   theme: 'Theme',
@@ -117,14 +121,16 @@ const en: TranslationStrings = {
 
 const sv: TranslationStrings = {
   gameTitle: 'Fia',
-  selectPlayers: 'Valj spelare',
+  selectPlayers: 'Välj spelare',
   playerName: 'Spelarnamn',
   startGame: 'Starta spel',
-  addPlayer: 'Lagg till spelare',
+  addPlayer: 'Lägg till spelare',
   removePlayer: 'Ta bort',
   humanPlayer: 'Människa',
   pawnsPerPlayer: 'Pjäser',
   quickStart: 'Snabbstart',
+  modeClassic: 'Klassisk',
+  modeDuel: 'Duell',
 
   rollDice: 'Slå tärning',
   dragDiceToRoll: 'Dra och släpp tärningen för att slå',
@@ -141,7 +147,7 @@ const sv: TranslationStrings = {
   menu: 'Meny',
   settings: 'Inställningar',
   about: 'Om',
-  resetGame: 'Återställ spel',
+  resetGame: 'Huvudmeny',
   resetConfirm: 'Är du säker? All progress försvinner.',
   language: 'Språk',
   theme: 'Tema',
@@ -150,8 +156,8 @@ const sv: TranslationStrings = {
   on: 'På',
   off: 'Av',
   fullscreen: 'Helskärm',
-  exitFullscreen: 'Avsluta helskärm',
-  bestWins: 'Bästa vinster',
+  exitFullscreen: 'Stäng helskärm',
+  bestWins: 'Topplista',
 
   themeClassic: 'Klassisk',
   themeDark: 'Mörk',
@@ -179,6 +185,8 @@ const es: TranslationStrings = {
   humanPlayer: 'Humano',
   pawnsPerPlayer: 'Fichas',
   quickStart: 'Inicio rápido',
+  modeClassic: 'Clásico',
+  modeDuel: 'Duelo',
 
   rollDice: 'Lanzar dado',
   dragDiceToRoll: 'Arrastra y suelta el dado para lanzar',
@@ -195,7 +203,7 @@ const es: TranslationStrings = {
   menu: 'Menú',
   settings: 'Ajustes',
   about: 'Acerca de',
-  resetGame: 'Reiniciar juego',
+  resetGame: 'Menú principal',
   resetConfirm: '¿Estás seguro? Se perderá todo el progreso.',
   language: 'Idioma',
   theme: 'Tema',
@@ -233,6 +241,8 @@ const de: TranslationStrings = {
   humanPlayer: 'Mensch',
   pawnsPerPlayer: 'Figuren',
   quickStart: 'Schnellstart',
+  modeClassic: 'Klassisch',
+  modeDuel: 'Duell',
 
   rollDice: 'Würfeln',
   dragDiceToRoll: 'Würfel ziehen und loslassen',
@@ -249,7 +259,7 @@ const de: TranslationStrings = {
   menu: 'Menü',
   settings: 'Einstellungen',
   about: 'Über',
-  resetGame: 'Spiel zurücksetzen',
+  resetGame: 'Hauptmenü',
   resetConfirm: 'Bist du sicher? Der gesamte Fortschritt geht verloren.',
   language: 'Sprache',
   theme: 'Design',
@@ -287,6 +297,8 @@ const fr: TranslationStrings = {
   humanPlayer: 'Humain',
   pawnsPerPlayer: 'Pions',
   quickStart: 'Départ rapide',
+  modeClassic: 'Classique',
+  modeDuel: 'Duel',
 
   rollDice: 'Lancer le dé',
   dragDiceToRoll: 'Glissez et relâchez le dé pour lancer',
@@ -303,7 +315,7 @@ const fr: TranslationStrings = {
   menu: 'Menu',
   settings: 'Paramètres',
   about: 'À propos',
-  resetGame: 'Réinitialiser',
+  resetGame: 'Menu principal',
   resetConfirm: 'Êtes-vous sûr ? Toute la progression sera perdue.',
   language: 'Langue',
   theme: 'Thème',

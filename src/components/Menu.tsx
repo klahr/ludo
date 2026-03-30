@@ -129,34 +129,6 @@ export function Menu() {
                     ))}
                   </div>
                 </div>
-
-                {/* Sound */}
-                <div className="setting-group setting-row">
-                  <label className="setting-label">{t.sound}</label>
-                  <button
-                    className={`toggle ${settings.soundEnabled ? 'toggle--on' : ''}`}
-                    onClick={() =>
-                      updateSettings({ soundEnabled: !settings.soundEnabled })
-                    }
-                  >
-                    {settings.soundEnabled ? t.on : t.off}
-                  </button>
-                </div>
-
-                {/* Animations */}
-                <div className="setting-group setting-row">
-                  <label className="setting-label">{t.animations}</label>
-                  <button
-                    className={`toggle ${settings.animationsEnabled ? 'toggle--on' : ''}`}
-                    onClick={() =>
-                      updateSettings({
-                        animationsEnabled: !settings.animationsEnabled,
-                      })
-                    }
-                  >
-                    {settings.animationsEnabled ? t.on : t.off}
-                  </button>
-                </div>
               </>
             )}
 

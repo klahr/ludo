@@ -132,13 +132,13 @@ export function SetupScreen() {
             className={`mode-btn ${gameMode === 'classic' ? 'active' : ''}`}
             onClick={() => switchMode('classic')}
           >
-            Classic
+            {t.modeClassic}
           </button>
           <button
             className={`mode-btn ${gameMode === 'duel' ? 'active' : ''}`}
             onClick={() => switchMode('duel')}
           >
-            Duel
+            {t.modeDuel}
           </button>
         </div>
 
