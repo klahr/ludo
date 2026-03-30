@@ -51,19 +51,14 @@ export function Dice() {
     }
   }
 
-  function easeOut(t: number) {
-    return 1 - Math.pow(1 - t, 3);
-  }
-
-  /** Run the tumble + settle animation, then call rollDice at the end */
+  /** Rubber-band roll: goes out and snaps back in one smooth motion */
   const doTumbleAnimation = useCallback(
     (fromX: number, fromY: number) => {
-      // Random direction
       const angle = Math.random() * Math.PI * 2;
-      const travelDist = 50 + Math.random() * 90;
-      const endX = fromX + Math.cos(angle) * travelDist;
-      const endY = fromY + Math.sin(angle) * travelDist;
-      const totalRot = (3 + Math.random() * 4) * 360 * (Math.random() > 0.5 ? 1 : -1);
+      const maxDist = 50 + Math.random() * 70;
+      const peakX = Math.cos(angle) * maxDist;
+      const peakY = Math.sin(angle) * maxDist;
+      const totalRot = (3 + Math.floor(Math.random() * 4)) * 360 * (Math.random() > 0.5 ? 1 : -1);
 
       setIsRolling(true); isRollingRef.current = true;
       setSpinFace(Math.floor(Math.random() * 6) + 1);
@@ -72,59 +67,41 @@ export function Dice() {
         setSpinFace(Math.floor(Math.random() * 6) + 1);
       }, 80);
 
+      let revealed = false;
       const startTime = performance.now();
-      const tumbleDuration = 700;
+      const duration = 800;
 
-      function animateTumble(now: number) {
+      function animate(now: number) {
         const elapsed = now - startTime;
-        const progress = Math.min(elapsed / tumbleDuration, 1);
-        const ease = easeOut(progress);
+        const t = Math.min(elapsed / duration, 1);
 
-        const x = fromX + (endX - fromX) * ease;
-        const y = fromY + (endY - fromY) * ease;
-        const rot = totalRot * ease;
+        const decay = (1 - t) * (1 - t);
+        const wobble = Math.sin(t * Math.PI * 1.5) * decay;
+        const x = fromX * decay + peakX * wobble;
+        const y = fromY * decay + peakY * wobble;
+        const rot = totalRot * (1 - decay);
+        const movement = Math.abs(wobble) + decay;
 
-        const speed = 1 - progress; // 1 at start, 0 at end
-        const blur = speed * speed * 3; // max 3px, drops fast
+        applyTransform(x, y, rot, 1 - 0.04 * wobble, revealed ? 0 : 4);
 
-        applyTransform(x, y, rot, 1 - 0.05 * Math.sin(progress * Math.PI), blur);
-
-        if (progress < 1) {
-          rafId.current = requestAnimationFrame(animateTumble);
-        } else {
+        if (t >= 0.33 && !revealed) {
+          revealed = true;
           clearInterval(flickerInterval);
           rollDice();
           lockedValue.current = useGameStore.getState().dice.value;
           setSpinFace(null);
-          applyTransform(endX, endY, totalRot, 1, 0);
-          settleBack(endX, endY, totalRot);
+        }
+
+        if (movement < 0.01 || t >= 1) {
+          applyTransform(0, 0, 0, 1, 0);
+          lockedValue.current = null;
+          setIsRolling(false); isRollingRef.current = false;
+        } else {
+          rafId.current = requestAnimationFrame(animate);
         }
       }
 
-      function settleBack(fx: number, fy: number, fr: number) {
-        const settleStart = performance.now();
-        const settleDuration = 350;
-
-        function animateSettle(now: number) {
-          const elapsed = now - settleStart;
-          const progress = Math.min(elapsed / settleDuration, 1);
-          const ease = easeOut(progress);
-
-          applyTransform(fx * (1 - ease), fy * (1 - ease), fr * (1 - ease));
-
-          if (progress < 1) {
-            rafId.current = requestAnimationFrame(animateSettle);
-          } else {
-            applyTransform(0, 0, 0);
-            lockedValue.current = null;
-            setIsRolling(false); isRollingRef.current = false;
-          }
-        }
-
-        rafId.current = requestAnimationFrame(animateSettle);
-      }
-
-      rafId.current = requestAnimationFrame(animateTumble);
+      rafId.current = requestAnimationFrame(animate);
     },
     [rollDice],
   );
@@ -185,11 +162,11 @@ export function Dice() {
       return;
     }
 
-    // Calculate throw direction from velocity
+    // Use drag direction for the rubber-band throw
     const vx = velocityRef.current.x;
     const vy = velocityRef.current.y;
     const speed = Math.sqrt(vx * vx + vy * vy);
-    const travelDist = Math.min(Math.max(speed * 150, 50), 140);
+    const maxDist = Math.min(Math.max(speed * 100, 50), 120);
 
     let dirX = speed > 0.05 ? vx : dx;
     let dirY = speed > 0.05 ? vy : dy;
@@ -197,9 +174,9 @@ export function Dice() {
     dirX /= dirLen;
     dirY /= dirLen;
 
-    const endX = dx + dirX * travelDist + (Math.random() - 0.5) * 40;
-    const endY = dy + dirY * travelDist + (Math.random() - 0.5) * 40;
-    const totalRot = (3 + Math.random() * 4) * 360 * (Math.random() > 0.5 ? 1 : -1);
+    const peakX = dirX * maxDist + (Math.random() - 0.5) * 30;
+    const peakY = dirY * maxDist + (Math.random() - 0.5) * 30;
+    const totalRot = (3 + Math.floor(Math.random() * 4)) * 360 * (Math.random() > 0.5 ? 1 : -1);
 
     setIsRolling(true); isRollingRef.current = true;
     setSpinFace(Math.floor(Math.random() * 6) + 1);
@@ -208,56 +185,41 @@ export function Dice() {
       setSpinFace(Math.floor(Math.random() * 6) + 1);
     }, 80);
 
-    const tumbleStart = performance.now();
-    const tumbleDuration = 700;
+    let revealed = false;
+    const startTime = performance.now();
+    const duration = 800;
 
-    function animateTumble(now: number) {
-      const elapsed = now - tumbleStart;
-      const progress = Math.min(elapsed / tumbleDuration, 1);
-      const ease = easeOut(progress);
+    function animate(now: number) {
+      const t = Math.min((now - startTime) / duration, 1);
+      // Single smooth arc: drop position → overshoot → settle at center
+      // Use a damped spring-like curve: (1-t)^2 for decay, sin for overshoot
+      const decay = (1 - t) * (1 - t);
+      const wobble = Math.sin(t * Math.PI * 1.5) * decay;
+      const x = dx * decay + peakX * wobble;
+      const y = dy * decay + peakY * wobble;
+      const movement = Math.abs(wobble) + decay;
+      const rot = totalRot * (1 - decay); // rotation settles as movement settles
+      applyTransform(x, y, rot, 1 - 0.04 * wobble, revealed ? 0 : 4);
 
-      const x = dx + (endX - dx) * ease;
-      const y = dy + (endY - dy) * ease;
-      const rot = totalRot * ease;
-
-      const speed = 1 - progress;
-      const blur = speed * speed * 3;
-
-      applyTransform(x, y, rot, 1 - 0.05 * Math.sin(progress * Math.PI), blur);
-
-      if (progress < 1) {
-        rafId.current = requestAnimationFrame(animateTumble);
-      } else {
+      if (t >= 0.33 && !revealed) {
+        revealed = true;
         clearInterval(flickerInterval);
         rollDice();
         lockedValue.current = useGameStore.getState().dice.value;
         setSpinFace(null);
-        applyTransform(endX, endY, totalRot, 1, 0);
+      }
 
-        const settleStart = performance.now();
-        const settleDuration = 350;
-
-        function animateSettle(now2: number) {
-          const elapsed2 = now2 - settleStart;
-          const progress2 = Math.min(elapsed2 / settleDuration, 1);
-          const ease2 = easeOut(progress2);
-
-          applyTransform(endX * (1 - ease2), endY * (1 - ease2), totalRot * (1 - ease2));
-
-          if (progress2 < 1) {
-            rafId.current = requestAnimationFrame(animateSettle);
-          } else {
-            applyTransform(0, 0, 0);
-            lockedValue.current = null;
-            setIsRolling(false); isRollingRef.current = false;
-          }
-        }
-
-        rafId.current = requestAnimationFrame(animateSettle);
+      // End when movement is negligible
+      if (movement < 0.01 || t >= 1) {
+        applyTransform(0, 0, 0, 1, 0);
+        lockedValue.current = null;
+        setIsRolling(false); isRollingRef.current = false;
+      } else {
+        rafId.current = requestAnimationFrame(animate);
       }
     }
 
-    rafId.current = requestAnimationFrame(animateTumble);
+    rafId.current = requestAnimationFrame(animate);
   }, [isDragging, rollDice]);
 
   useEffect(() => {
