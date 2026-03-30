@@ -1,5 +1,5 @@
 import { useGameStore } from '../state/gameState';
-import { BOARD_PATH, COLOR_CONFIG, SAFE_SQUARES, BOARD_SIZE } from '../constants/board';
+import { BOARD_PATH, COLOR_CONFIG, SAFE_SQUARES } from '../constants/board';
 import { Piece } from './Piece';
 import { Dice } from './Dice';
 import { PlayerHUD } from './PlayerHUD';
