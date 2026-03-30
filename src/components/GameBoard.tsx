@@ -28,12 +28,10 @@ function squareColor(index: number): string | undefined {
   return undefined;
 }
 
-/** Map safe squares to the nearest player's light color */
+/** Map safe squares to player light color (only start positions) */
 function safeSquareColor(index: number): string {
-  // Each color owns a 13-square segment starting from their startPos
   for (const [color, config] of Object.entries(COLOR_CONFIG)) {
-    const dist = (index - config.startPos + BOARD_SIZE) % BOARD_SIZE;
-    if (dist <= 12) return `var(--color-${color}-light)`;
+    if (config.startPos === index) return `var(--color-${color}-light)`;
   }
   return 'var(--safe-square-marker)';
 }
