@@ -53,7 +53,7 @@ export function App() {
 
                 {highscores.length > 0 && (
                   <div className="highscore-list">
-                    <h3 className="highscore-title">Best Wins</h3>
+                    <h3 className="highscore-title">{t.bestWins}</h3>
                     {highscores.slice(0, 5).map((hs, i) => (
                       <div key={i} className="highscore-row">
                         <span className="highscore-rank">#{i + 1}</span>

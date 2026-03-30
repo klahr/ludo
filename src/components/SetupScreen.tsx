@@ -209,7 +209,7 @@ export function SetupScreen() {
 
         {highscores.length > 0 && (
           <div className="setup-highscores">
-            <h3 className="setup-hs-title">Best Wins</h3>
+            <h3 className="setup-hs-title">{t.bestWins}</h3>
             {highscores.slice(0, 5).map((hs, i) => (
               <div key={i} className="setup-hs-row">
                 <span className="setup-hs-rank">#{i + 1}</span>

@@ -46,6 +46,8 @@ export interface TranslationStrings {
   themeSpace: string;
   themeUnicorn: string;
 
+  bestWins: string;
+
   // About
   aboutTitle: string;
   aboutRules: string;
@@ -91,6 +93,7 @@ const en: TranslationStrings = {
   off: 'Off',
   fullscreen: 'Fullscreen',
   exitFullscreen: 'Exit Fullscreen',
+  bestWins: 'Best Wins',
 
   themeClassic: 'Classic',
   themeDark: 'Dark',
@@ -142,6 +145,7 @@ const sv: TranslationStrings = {
   off: 'Av',
   fullscreen: 'Helskärm',
   exitFullscreen: 'Avsluta helskärm',
+  bestWins: 'Bästa vinster',
 
   themeClassic: 'Klassisk',
   themeDark: 'Mörk',
@@ -193,6 +197,7 @@ const es: TranslationStrings = {
   off: 'No',
   fullscreen: 'Pantalla completa',
   exitFullscreen: 'Salir de pantalla completa',
+  bestWins: 'Mejores victorias',
 
   themeClassic: 'Clásico',
   themeDark: 'Oscuro',
@@ -244,6 +249,7 @@ const de: TranslationStrings = {
   off: 'Aus',
   fullscreen: 'Vollbild',
   exitFullscreen: 'Vollbild beenden',
+  bestWins: 'Beste Siege',
 
   themeClassic: 'Klassisch',
   themeDark: 'Dunkel',
@@ -295,6 +301,7 @@ const fr: TranslationStrings = {
   off: 'Non',
   fullscreen: 'Plein écran',
   exitFullscreen: 'Quitter le plein écran',
+  bestWins: 'Meilleures victoires',
 
   themeClassic: 'Classique',
   themeDark: 'Sombre',
