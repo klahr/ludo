@@ -70,6 +70,7 @@ const initialState: GameState = {
   settings: defaultSettings,
   lastCapture: null,
   highscores: { classic: [], duel: [] },
+  lastSetup: null,
 };
 
 // ── Store ──
@@ -263,8 +264,8 @@ export const useGameStore = create<GameState & GameActions>()(
       },
 
       resetGame: () => {
-        const { settings, highscores } = get();
-        set({ ...initialState, settings, highscores });
+        const { settings, highscores, lastSetup } = get();
+        set({ ...initialState, settings, highscores, lastSetup });
       },
 
       updateSettings: (newSettings) => {
@@ -292,6 +293,10 @@ export const useGameStore = create<GameState & GameActions>()(
           winner: player.color,
           phase: 'finished',
         });
+      },
+
+      saveSetup: (setup) => {
+        set({ lastSetup: setup });
       },
 
       toggleAutoplay: (playerIndex) => {

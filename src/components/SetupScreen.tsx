@@ -43,17 +43,25 @@ const ALL_LANGUAGES: Language[] = ['en', 'sv', 'es', 'de', 'fr'];
 export function SetupScreen() {
   const t = useTranslation();
   const startGame = useGameStore((s) => s.startGame);
+  const saveSetup = useGameStore((s) => s.saveSetup);
   const settings = useGameStore((s) => s.settings);
   const updateSettings = useGameStore((s) => s.updateSettings);
   const allHighscores = useGameStore((s) => s.highscores);
+  const lastSetup = useGameStore((s) => s.lastSetup);
 
-  const [gameMode, setGameMode] = useState<GameMode>('classic');
-  const [players, setPlayers] = useState<PlayerSetup[]>([
-    { color: 'red', name: '', type: 'human' },
-    { color: 'blue', name: '', type: 'human' },
-  ]);
-  const [piecesPerPlayer, setPiecesPerPlayer] = useState(4);
-  const [quickStart, setQuickStart] = useState(false);
+  const [gameMode, setGameMode] = useState<GameMode>(lastSetup?.gameMode ?? 'classic');
+  const [players, setPlayers] = useState<PlayerSetup[]>(
+    lastSetup?.players?.map((p) => ({
+      color: p.color as PlayerColor,
+      name: p.name,
+      type: p.type as PlayerType,
+    })) ?? [
+      { color: 'red', name: '', type: 'human' },
+      { color: 'blue', name: '', type: 'human' },
+    ],
+  );
+  const [piecesPerPlayer, setPiecesPerPlayer] = useState(lastSetup?.piecesPerPlayer ?? 4);
+  const [quickStart, setQuickStart] = useState(lastSetup?.quickStart ?? false);
 
   const isDuel = gameMode === 'duel';
   const colorPool = isDuel ? DUEL_AVAILABLE_COLORS : AVAILABLE_COLORS;
@@ -118,6 +126,12 @@ export function SetupScreen() {
         isAI,
         aiDifficulty: profile?.difficulty ?? null,
       };
+    });
+    saveSetup({
+      gameMode,
+      piecesPerPlayer,
+      quickStart,
+      players: players.map((p) => ({ color: p.color, name: p.name, type: p.type })),
     });
     startGame(configured, piecesPerPlayer, gameMode, quickStart);
   }

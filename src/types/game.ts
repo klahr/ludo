@@ -73,6 +73,14 @@ export interface GameState {
   settings: GameSettings;
   lastCapture: CaptureEvent | null;
   highscores: HighscoresByMode;
+  lastSetup: LastSetup | null;
+}
+
+export interface LastSetup {
+  gameMode: GameMode;
+  piecesPerPlayer: number;
+  quickStart: boolean;
+  players: { color: PlayerColor; name: string; type: string }[];
 }
 
 export interface GameActions {
@@ -84,5 +92,6 @@ export interface GameActions {
   resetGame: () => void;
   updateSettings: (settings: Partial<GameSettings>) => void;
   cheatWin: (playerIndex: number) => void;
+  saveSetup: (setup: LastSetup) => void;
   toggleAutoplay: (playerIndex: number) => void;
 }
