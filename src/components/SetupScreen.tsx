@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useGameStore } from '../state/gameState';
 import { useTranslation } from '../i18n/useTranslation';
 import { AVAILABLE_COLORS, DUEL_AVAILABLE_COLORS } from '../constants/board';
-import { languageFlags, languageNames } from '../i18n/translations';
-import type { PlayerColor, Language, AIDifficulty, GameMode } from '../types/game';
+import type { PlayerColor, AIDifficulty, GameMode } from '../types/game';
 import './SetupScreen.css';
 
 type AIName =
@@ -38,14 +37,10 @@ const AI_NAMES: AIName[] = [
 ];
 
 
-const ALL_LANGUAGES: Language[] = ['en', 'sv', 'es', 'de', 'fr'];
-
 export function SetupScreen() {
   const t = useTranslation();
   const startGame = useGameStore((s) => s.startGame);
   const saveSetup = useGameStore((s) => s.saveSetup);
-  const settings = useGameStore((s) => s.settings);
-  const updateSettings = useGameStore((s) => s.updateSettings);
   const allHighscores = useGameStore((s) => s.highscores);
   const lastSetup = useGameStore((s) => s.lastSetup);
 
@@ -154,19 +149,6 @@ export function SetupScreen() {
           >
             {t.modeDuel}
           </button>
-        </div>
-
-        <div className="language-bar">
-          {ALL_LANGUAGES.map((lang) => (
-            <button
-              key={lang}
-              className={`lang-btn ${settings.language === lang ? 'active' : ''}`}
-              onClick={() => updateSettings({ language: lang })}
-              title={languageNames[lang]}
-            >
-              <span className="flag">{languageFlags[lang]}</span>
-            </button>
-          ))}
         </div>
 
         <h2 className="setup-subtitle">{t.selectPlayers}</h2>

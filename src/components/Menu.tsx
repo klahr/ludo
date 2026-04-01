@@ -5,13 +5,12 @@ import { languageFlags, languageNames } from '../i18n/translations';
 import type { Language, ThemeName } from '../types/game';
 import './Menu.css';
 
-type MenuView = 'main' | 'settings' | 'about';
-
 const ALL_LANGUAGES: Language[] = ['en', 'sv', 'es', 'de', 'fr'];
 const ALL_THEMES: ThemeName[] = ['classic', 'dark', 'neon'];
 
 export function Menu() {
   const t = useTranslation();
+  const [open, setOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(!!document.fullscreenElement);
 
   useEffect(() => {
@@ -27,24 +26,10 @@ export function Menu() {
       document.documentElement.requestFullscreen();
     }
   }, []);
+
   const settings = useGameStore((s) => s.settings);
   const updateSettings = useGameStore((s) => s.updateSettings);
   const resetGame = useGameStore((s) => s.resetGame);
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [view, setView] = useState<MenuView>('main');
-
-  function handleReset() {
-    if (window.confirm(t.resetConfirm)) {
-      resetGame();
-      setIsOpen(false);
-    }
-  }
-
-  function close() {
-    setIsOpen(false);
-    setView('main');
-  }
 
   const themeLabels: Record<ThemeName, string> = {
     classic: t.themeClassic,
@@ -52,97 +37,71 @@ export function Menu() {
     neon: t.themeNeon,
   };
 
+  function handleReset() {
+    if (window.confirm(t.resetConfirm)) {
+      resetGame();
+      setOpen(false);
+    }
+  }
+
   return (
     <>
-      <button
-        className="hamburger-btn"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label={t.menu}
-      >
-        <span className="hamburger-icon">
-          <span />
-          <span />
-          <span />
-        </span>
+      <button className="menu-toggle" onClick={() => setOpen(!open)} aria-label={t.menu}>
+        <span className="menu-bar" />
+        <span className="menu-bar" />
+        <span className="menu-bar" />
       </button>
 
-      {isOpen && (
-        <>
-          <div className="menu-backdrop" onClick={close} />
-          <div className="menu-panel">
-            {view === 'main' && (
-              <>
-                <h2 className="menu-title">{t.menu}</h2>
-                <button className="menu-item" onClick={toggleFullscreen}>
-                  {isFullscreen ? t.exitFullscreen : t.fullscreen}
-                </button>
-                <button className="menu-item" onClick={() => setView('settings')}>
-                  {t.settings}
-                </button>
-                <button className="menu-item" onClick={() => setView('about')}>
-                  {t.about}
-                </button>
-                <button className="menu-item menu-item--danger" onClick={handleReset}>
-                  {t.resetGame}
-                </button>
+      {open && (
+        <div className="menu-overlay" onClick={() => setOpen(false)}>
+          <div className="menu-panel" onClick={(e) => e.stopPropagation()}>
+            <h2 className="menu-title">{t.settings}</h2>
 
-              </>
-            )}
+            <div className="menu-section">
+              <label className="menu-label">{t.language}</label>
+              <div className="language-options">
+                {ALL_LANGUAGES.map((lang) => (
+                  <button
+                    key={lang}
+                    className={`lang-option ${settings.language === lang ? 'active' : ''}`}
+                    onClick={() => updateSettings({ language: lang })}
+                    title={languageNames[lang]}
+                  >
+                    <span className="flag">{languageFlags[lang]}</span>
+                    <span className="lang-name">{languageNames[lang]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            {view === 'settings' && (
-              <>
-                <button className="menu-back" onClick={() => setView('main')}>
-                  &larr;
-                </button>
-                <h2 className="menu-title">{t.settings}</h2>
+            <div className="menu-section">
+              <label className="menu-label">{t.theme}</label>
+              <div className="theme-options">
+                {ALL_THEMES.map((theme) => (
+                  <button
+                    key={theme}
+                    className={`theme-btn ${settings.theme === theme ? 'active' : ''}`}
+                    onClick={() => updateSettings({ theme })}
+                  >
+                    {themeLabels[theme]}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                {/* Language */}
-                <div className="setting-group">
-                  <label className="setting-label">{t.language}</label>
-                  <div className="language-options">
-                    {ALL_LANGUAGES.map((lang) => (
-                      <button
-                        key={lang}
-                        className={`lang-option ${settings.language === lang ? 'active' : ''}`}
-                        onClick={() => updateSettings({ language: lang })}
-                        title={languageNames[lang]}
-                      >
-                        <span className="flag">{languageFlags[lang]}</span>
-                        <span className="lang-name">{languageNames[lang]}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+            <button className="menu-action" onClick={toggleFullscreen}>
+              {isFullscreen ? t.exitFullscreen : t.fullscreen}
+            </button>
 
-                {/* Theme */}
-                <div className="setting-group">
-                  <label className="setting-label">{t.theme}</label>
-                  <div className="theme-options">
-                    {ALL_THEMES.map((theme) => (
-                      <button
-                        key={theme}
-                        className={`theme-option ${settings.theme === theme ? 'active' : ''}`}
-                        onClick={() => updateSettings({ theme })}
-                      >
-                        {themeLabels[theme]}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
+            <button className="menu-action menu-action--danger" onClick={handleReset}>
+              {t.resetGame}
+            </button>
 
-            {view === 'about' && (
-              <>
-                <button className="menu-back" onClick={() => setView('main')}>
-                  &larr;
-                </button>
-                <h2 className="menu-title">{t.aboutTitle}</h2>
-                <p className="about-text">{t.aboutRules}</p>
-              </>
-            )}
+            <div className="menu-about">
+              <p className="menu-about-text">{t.aboutRules}</p>
+            </div>
           </div>
-        </>
+        </div>
       )}
     </>
   );
