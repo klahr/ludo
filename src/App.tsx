@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { useGameStore } from './state/gameState';
 import { useTranslation } from './i18n/useTranslation';
+import { useThemeSync } from '@gr8rs/shared';
 import { SetupScreen } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
 import { Menu } from './components/Menu';
@@ -18,9 +18,7 @@ export function App() {
   const resetGame = useGameStore((s) => s.resetGame);
   const t = useTranslation();
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+  useThemeSync(theme);
 
   const winnerPlayer = players.find((p) => p.color === winner);
   const isNewRecord =

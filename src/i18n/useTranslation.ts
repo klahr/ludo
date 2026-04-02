@@ -1,9 +1,9 @@
-import { useGameStore } from '../state/gameState';
+import { createUseTranslation } from '@gr8rs/shared';
 import { translations } from './translations';
 import type { TranslationStrings } from './translations';
+import { useGameStore } from '../state/gameState';
 
-/** Returns the current translation strings based on the active language setting */
-export function useTranslation(): TranslationStrings {
-  const language = useGameStore((s) => s.settings.language);
-  return translations[language];
-}
+export const useTranslation: () => TranslationStrings = createUseTranslation(
+  () => useGameStore((s) => s.settings.language),
+  translations,
+);

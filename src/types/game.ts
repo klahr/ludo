@@ -1,18 +1,16 @@
 // ── Core Game Types ──
 
+// Shared types re-exported so existing imports keep working
+import type { Language, ThemeName, GamePhase } from '@gr8rs/shared';
+export type { Language, ThemeName, GamePhase } from '@gr8rs/shared';
+
 export type PlayerColor = 'red' | 'blue' | 'green' | 'yellow';
 
 export type AIDifficulty = 'expert' | 'average' | 'bad';
 
 export type PieceStatus = 'home' | 'active' | 'finished';
 
-export type GamePhase = 'setup' | 'playing' | 'finished';
-
-export type ThemeName = 'classic' | 'dark' | 'neon';
-
 export type GameMode = 'classic' | 'duel';
-
-export type Language = 'en' | 'sv' | 'es' | 'de' | 'fr';
 
 export interface Piece {
   id: string;                    // e.g. "red-0", "blue-3"

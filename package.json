@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@gr8rs/shared": "git+https://git.sr.ht/~klahr/gr8rs-shared#master",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/utilities": "^3.2.2",
     "framer-motion": "^12.38.0",

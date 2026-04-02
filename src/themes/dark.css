@@ -1,14 +1,6 @@
-/* ── Dark theme ── */
-/* Moody, rich tones with subtle purple undertone */
 [data-theme='dark'] {
-  --board-bg: linear-gradient(135deg, #1c1b2e 0%, #161525 100%);
-  --board-bg-flat: #1a1928;
-  --board-border: #3d3a58;
-  --board-grid: #2a283e;
   --square-bg: #222038;
   --safe-square-marker: #666;
-  --board-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(80, 60, 160, 0.15);
-  --board-inner-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
   --color-red: #ff5c72;
   --color-red-light: #3a1828;
@@ -27,23 +19,6 @@
   --home-blue: var(--color-blue-light);
   --home-green: var(--color-green-light);
   --home-yellow: var(--color-yellow-light);
-
-  --bg-primary: #0e0d18;
-  --bg-secondary: #1a1928;
-  --bg-tertiary: #222038;
-  --bg-overlay: rgba(0, 0, 0, 0.7);
-  --text-primary: #e8e6f0;
-  --text-secondary: #8884a8;
-  --text-on-color: #ffffff;
-  --border-color: #332f50;
-  --border-hover: #4a4570;
-  --accent: #9078f0;
-  --accent-light: #2a2548;
-
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 1px rgba(140, 120, 240, 0.1);
-  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 2px rgba(140, 120, 240, 0.15);
-  --shadow-glow: 0 0 20px rgba(140, 120, 240, 0.08);
 
   --dice-bg: #222038;
   --dice-border: #3d3a58;

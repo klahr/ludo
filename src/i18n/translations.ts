@@ -1,6 +1,7 @@
 import type { Language } from '../types/game';
+import type { SharedTranslationStrings } from '@gr8rs/shared';
 
-export interface TranslationStrings {
+export interface TranslationStrings extends SharedTranslationStrings {
   // Setup screen
   gameTitle: string;
   selectPlayers: string;
@@ -29,24 +30,12 @@ export interface TranslationStrings {
 
   // Menu
   menu: string;
-  settings: string;
-  about: string;
   resetGame: string;
   resetConfirm: string;
-  language: string;
-  theme: string;
   sound: string;
   animations: string;
-  on: string;
-  off: string;
 
-  fullscreen: string;
-  exitFullscreen: string;
-
-  // Themes
-  themeClassic: string;
-  themeDark: string;
-  themeNeon: string;
+  // Themes (ludo-specific extras)
   themeSpace: string;
   themeUnicorn: string;
 
@@ -351,20 +340,3 @@ export const translations: Record<Language, TranslationStrings> = {
   fr,
 };
 
-/** Flag emoji for each language */
-export const languageFlags: Record<Language, string> = {
-  en: '🇬🇧',
-  sv: '🇸🇪',
-  es: '🇪🇸',
-  de: '🇩🇪',
-  fr: '🇫🇷',
-};
-
-/** Display name in its own language */
-export const languageNames: Record<Language, string> = {
-  en: 'English',
-  sv: 'Svenska',
-  es: 'Español',
-  de: 'Deutsch',
-  fr: 'Français',
-};

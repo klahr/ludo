@@ -1,14 +1,6 @@
-/* ── Neon theme ── */
-/* Cyberpunk-inspired with vivid glow effects */
 [data-theme='neon'] {
-  --board-bg: linear-gradient(135deg, #08081a 0%, #0c0c24 50%, #0a0818 100%);
-  --board-bg-flat: #0a0a1c;
-  --board-border: rgba(0, 220, 255, 0.25);
-  --board-grid: #18183a;
   --square-bg: #101030;
   --safe-square-marker: #555;
-  --board-shadow: 0 0 40px rgba(0, 180, 255, 0.12), 0 0 80px rgba(0, 180, 255, 0.06), 0 8px 32px rgba(0, 0, 0, 0.6);
-  --board-inner-shadow: inset 0 1px 0 rgba(0, 255, 255, 0.05);
 
   --color-red: #ff1a4a;
   --color-red-light: #28081a;
@@ -27,23 +19,6 @@
   --home-blue: var(--color-blue-light);
   --home-green: var(--color-green-light);
   --home-yellow: var(--color-yellow-light);
-
-  --bg-primary: #040410;
-  --bg-secondary: #0a0a1c;
-  --bg-tertiary: #101030;
-  --bg-overlay: rgba(0, 0, 0, 0.85);
-  --text-primary: #e0e8ff;
-  --text-secondary: #7080b0;
-  --text-on-color: #000000;
-  --border-color: rgba(0, 180, 255, 0.15);
-  --border-hover: rgba(0, 220, 255, 0.35);
-  --accent: #00dcff;
-  --accent-light: #081828;
-
-  --shadow-sm: 0 0 4px rgba(0, 200, 255, 0.15), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 0 12px rgba(0, 200, 255, 0.15), 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 0 24px rgba(0, 200, 255, 0.15), 0 12px 28px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 30px rgba(0, 200, 255, 0.1);
 
   --dice-bg: #101030;
   --dice-border: rgba(0, 220, 255, 0.3);
