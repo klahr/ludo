@@ -28,6 +28,7 @@ export interface Player {
   finishedCount: number;
   isAI: boolean;
   aiDifficulty: AIDifficulty | null;
+  autoplay?: boolean;
 }
 
 export interface DiceState {

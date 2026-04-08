@@ -52,9 +52,7 @@ export function PlayerHUD({ player, isActive, position, playerIndex, duel }: Pla
   const maxTotal = MAX_STEPS_PER_PIECE * player.piecesPerPlayer;
   const percent = Math.round((totalProgress / maxTotal) * 100);
 
-  // Autoplay is on if the player was originally human but now has AI set
-  // We detect this by checking isAI + aiDifficulty === 'average' (autoplay uses average)
-  const isAutoplay = player.isAI && player.aiDifficulty === 'average';
+  const isAutoplay = player.autoplay ?? false;
 
   function handleClick() {
     if (phase !== 'playing') return;

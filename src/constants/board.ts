@@ -174,7 +174,7 @@ export const DUEL_BOARD_PATH: [number, number][] = [
   [8, 14], [7, 14], [6, 14],
 ];
 
-export const DUEL_SAFE_SQUARES: number[] = [0, 16];
+export const DUEL_SAFE_SQUARES: number[] = [0, 8, 16, 24];
 
 export const DUEL_AVAILABLE_COLORS: PlayerColor[] = ['red', 'green'];
 

@@ -47,7 +47,7 @@ export function App() {
                   {winnerPlayer.name} {t.playerWins}
                 </h2>
                 <div className="winner-moves">
-                  {turnCount} {t.pieces === t.pieces ? 'moves' : 'moves'}
+                  {turnCount} {t.moves}
                   {isNewRecord && <span className="new-record">{t.newRecord}</span>}
                 </div>
 

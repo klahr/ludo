@@ -21,6 +21,7 @@ export interface TranslationStrings extends SharedTranslationStrings {
   yourTurn: string;
   skipTurn: string;
   noMoves: string;
+  moves: string;
   rollSixToStart: string;
   consecutiveSixesPenalty: string;
   playerWins: string;
@@ -71,6 +72,7 @@ const en: TranslationStrings = {
   yourTurn: "'s turn",
   skipTurn: 'Skip Turn',
   noMoves: 'No possible moves',
+  moves: 'moves',
   rollSixToStart: 'Roll a 6 to move a piece out',
   consecutiveSixesPenalty: 'Three 6s in a row! Turn lost.',
   playerWins: 'wins!',
@@ -128,6 +130,7 @@ const sv: TranslationStrings = {
   yourTurn: 's tur',
   skipTurn: 'Hoppa över tur',
   noMoves: 'Inga möjliga drag',
+  moves: 'steg',
   rollSixToStart: 'Slå en 6:a för att flytta ut en pjäs',
   consecutiveSixesPenalty: 'Tre 6:or i rad! Turen förlorad.',
   playerWins: 'vinner!',
@@ -185,6 +188,7 @@ const es: TranslationStrings = {
   yourTurn: ' — tu turno',
   skipTurn: 'Saltar turno',
   noMoves: 'No hay movimientos posibles',
+  moves: 'movimientos',
   rollSixToStart: 'Saca un 6 para mover una ficha',
   consecutiveSixesPenalty: '¡Tres 6 seguidos! Turno perdido.',
   playerWins: '¡gana!',
@@ -242,6 +246,7 @@ const de: TranslationStrings = {
   yourTurn: ' ist dran',
   skipTurn: 'Zug überspringen',
   noMoves: 'Keine möglichen Züge',
+  moves: 'Züge',
   rollSixToStart: 'Würfle eine 6, um eine Figur rauszubringen',
   consecutiveSixesPenalty: 'Drei 6er hintereinander! Zug verloren.',
   playerWins: 'gewinnt!',
@@ -299,6 +304,7 @@ const fr: TranslationStrings = {
   yourTurn: ' — à ton tour',
   skipTurn: 'Passer le tour',
   noMoves: 'Aucun mouvement possible',
+  moves: 'coups',
   rollSixToStart: 'Faites un 6 pour sortir un pion',
   consecutiveSixesPenalty: 'Trois 6 de suite ! Tour perdu.',
   playerWins: 'gagne !',
