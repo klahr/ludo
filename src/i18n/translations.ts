@@ -40,6 +40,7 @@ export interface TranslationStrings extends SharedTranslationStrings {
   themeUnicorn: string;
 
   bestWins: string;
+  newRecord: string;
 
   // About
   aboutTitle: string;
@@ -91,6 +92,7 @@ const en: TranslationStrings = {
   fullscreen: 'Fullscreen',
   exitFullscreen: 'Exit Fullscreen',
   bestWins: 'Best Wins',
+  newRecord: 'NEW RECORD!',
 
   themeClassic: 'Classic',
   themeDark: 'Dark',
@@ -147,6 +149,7 @@ const sv: TranslationStrings = {
   fullscreen: 'Helskärm',
   exitFullscreen: 'Stäng helskärm',
   bestWins: 'Topplista',
+  newRecord: 'NYTT REKORD!',
 
   themeClassic: 'Klassisk',
   themeDark: 'Mörk',
@@ -203,6 +206,7 @@ const es: TranslationStrings = {
   fullscreen: 'Pantalla completa',
   exitFullscreen: 'Salir de pantalla completa',
   bestWins: 'Mejores victorias',
+  newRecord: 'NUEVO RÉCORD!',
 
   themeClassic: 'Clásico',
   themeDark: 'Oscuro',
@@ -259,6 +263,7 @@ const de: TranslationStrings = {
   fullscreen: 'Vollbild',
   exitFullscreen: 'Vollbild beenden',
   bestWins: 'Beste Siege',
+  newRecord: 'NEUER REKORD!',
 
   themeClassic: 'Klassisch',
   themeDark: 'Dunkel',
@@ -315,6 +320,7 @@ const fr: TranslationStrings = {
   fullscreen: 'Plein écran',
   exitFullscreen: 'Quitter le plein écran',
   bestWins: 'Meilleures victoires',
+  newRecord: 'NOUVEAU RECORD!',
 
   themeClassic: 'Classique',
   themeDark: 'Sombre',
